@@ -103,7 +103,8 @@ def test_linear_buckling_cylinder_Nxy(mode=0, plot_pyvista=False, refinement=1):
     rotation about the radial direction at the edges adds another 1.1 per
     cent. Together they make the converged values exceed Fig. 13 by 16 per
     cent (Z11) and 23 per cent (Z33), -19214.0 and -11110.4 Nm at ``ntheta
-    = 320``.
+    = 320``. The values of this paragraph are those of ``inplane = 0``, see
+    below.
 
     Measured with this test, with ``ntheta = 80*refinement`` elements around
     the circumference and nearly square elements, ``|Tcr|`` in Nm and its
@@ -111,43 +112,51 @@ def test_linear_buckling_cylinder_Nxy(mode=0, plot_pyvista=False, refinement=1):
     the approximate wall time of the test, both laminates::
 
         refinement ntheta elements  Z11, Nxy < 0      Z33, Nxy < 0     time
-           0.5       40      480   26581.3 +58.2 %   17361.0 +88.7 %     1 s
-           1         80     1920   18775.3 +11.8 %   10791.0 +17.3 %    11 s
-           1.5      120     4560   17549.9  +4.5 %    9882.6  +7.4 %    34 s
-           2        160     8000   17162.8  +2.2 %    9544.5  +3.7 %    70 s
-           3        240    18240   16891.8  +0.5 %    9311.1  +1.2 %   216 s
-        extrapolated               16684    -0.7 %    9138    -0.7 %
+           0.5       40      480   26532.4 +57.9 %   17300.4 +88.0 %     1 s
+           1         80     1920   18756.5 +11.6 %   10765.8 +17.0 %    11 s
+           1.5      120     4560   17533.5  +4.4 %    9861.2  +7.2 %    34 s
+           2        160     8000   17147.2  +2.1 %    9525.3  +3.5 %    70 s
+           3        240    18240   16876.7  +0.5 %    9292.8  +1.0 %   216 s
+        extrapolated               16669    -0.8 %    9119    -0.9 %
 
     and with the sign of ``Nxy`` reversed in a copy of this test::
 
         refinement ntheta elements  Z11, Nxy > 0      Z33, Nxy > 0
-           0.5       40      480   25101.3 +58.9 %   17329.1 +82.4 %
-           1         80     1920   17657.5 +11.8 %   10988.2 +15.7 %
-           1.5      120     4560   16507.4  +4.5 %   10082.6  +6.1 %
-           2        160     8000   16144.9  +2.2 %    9799.5  +3.2 %
-           3        240    18240   15891.1  +0.6 %    9602.7  +1.1 %
-        extrapolated               15697    -0.7 %    9454    -0.5 %
+           0.5       40      480   25058.4 +58.6 %   17268.2 +81.8 %
+           1         80     1920   17641.6 +11.7 %   10962.4 +15.4 %
+           1.5      120     4560   16493.7  +4.4 %   10060.6  +5.9 %
+           2        160     8000   16131.8  +2.1 %    9778.6  +2.9 %
+           3        240    18240   15878.5  +0.5 %    9582.6  +0.9 %
+        extrapolated               15685    -0.7 %    9435    -0.7 %
 
     Both tables are those of the default ``shear_model = 1`` of Quad4, the
     assumed transverse shear strains of the MITC4 element.
     The extrapolation fits ``a + c*ntheta**-p`` to the three finest meshes,
     giving p = 2.1 in every column. The element thus converges to within
-    0.5 to 0.7 per cent of the semi-analytical prediction for both laminates
+    0.7 to 0.9 per cent of the semi-analytical prediction for both laminates
     and both senses of the torque, which is the precision with which the
     figure can be read. Quad4R converges to within 0.2 per cent of the
-    values 16684 and 9138 Nm, see tests/test_quad4r_linear_buckling_cylinder_Nxy.py. The rule
-    of the slopes of `w` in the geometric stiffness, at the two-by-two
+    values 16669 and 9119 Nm, see
+    tests/test_quad4r_linear_buckling_cylinder_Nxy.py. The rule
+    of the slopes in the geometric stiffness, at the two-by-two
     points by default or at the centroid with ``shear_model = 0`` or
     ``centroid_slopes = 1``, changes none of these values: under a pure
     shear prestress the two coincide on rectangles.
 
+    The loads fell by 0.05 to 0.35 per cent when the geometric stiffness
+    received the slopes of the in-plane displacements, the default
+    ``inplane = 1`` of ``update_KG_given_stress``: with ``inplane = 0``, the
+    matrix of the versions up to 0.12.4, Z11
+    and Z33 give 18775.3 and 10791.0 Nm with ``refinement`` 1, 17162.8 and
+    9544.5 Nm with 2 and 16684 and 9138 Nm extrapolated.
+
     The figure is matched within grade A, 2 per cent, of MacNeal and Harder
     (1985), p. 14, only from ``refinement=3``, too expensive for every run.
     The default ``refinement=1`` therefore compares ``-Tcr`` with the
-    values of the table pre-determined by this same test, 18775.3 and
-    10791.0 Nm, with a tolerance for the round-off of other platforms only,
+    values of the table pre-determined by this same test, 18756.5 and
+    10765.8 Nm, with a tolerance for the round-off of other platforms only,
     and with Fig. 13 within grade C, 20 per cent, as a sanity bound.
-    ``refinement=2`` compares with 17162.8 and 9544.5 Nm and grade B, 10 per
+    ``refinement=2`` compares with 17147.2 and 9525.3 Nm and grade B, 10 per
     cent, and ``refinement=3`` with grade A.
 
     References
@@ -178,10 +187,13 @@ def test_linear_buckling_cylinder_Nxy(mode=0, plot_pyvista=False, refinement=1):
     }
     # NOTE -Tcr in Nm pre-determined with this same test at the same
     #      refinement, see the table of the docstring. The tolerance, rtol =
-    #      1e-4, is for the round-off of other platforms and solvers only
+    #      1e-4, is for the round-off of other platforms and solvers only.
+    #      The values up to version 0.12.4, 18775.330 and 10790.961, 17162.809
+    #      and 9544.507, came from a geometric stiffness without the slopes of
+    #      the in-plane displacements, now inplane=0
     predetermined = {
-        1: {'Z11': 18775.330, 'Z33': 10790.961},
-        2: {'Z11': 17162.809, 'Z33': 9544.507},
+        1: {'Z11': 18756.507, 'Z33': 10765.827},
+        2: {'Z11': 17147.163, 'Z33': 9525.281},
     }
     # NOTE sanity bounds of the relative difference to the reference
     #      figure, the grades of the docstring: C (20 %) with
@@ -416,18 +428,18 @@ def test_linear_buckling_cylinder_torsion_isotropic(refinement=1):
     reference, with the approximate wall time::
 
         refinement  ntheta  elements    Nxy_cr    ratio    time
-           0.5         32       640    727432.6   1.2313     1 s
-           0.75        48      1440    640428.0   1.0841     2 s
-           1           64      2560    613634.3   1.0387     6 s
-           1.5         96      5760    595504.0   1.0080    23 s
-           2          128     10240    589342.8   0.9976    54 s
-           3          192     23424    584983.8   0.9902   200 s
-        extrapolated                              0.984
+           0.5         32       640    724457.5   1.2263     1 s
+           0.75        48      1440    638137.5   1.0802     2 s
+           1           64      2560    611539.4   1.0352     6 s
+           1.5         96      5760    593537.2   1.0047    23 s
+           2          128     10240    587418.8   0.9943    54 s
+           3          192     23424    583089.9   0.9870   200 s
+        extrapolated                              0.981
 
     The rows are those of the default ``shear_model = 1`` of Quad4, the
     assumed transverse shear strains of the MITC4 element. The
     extrapolation fits ``a + c*ntheta**-p`` to the three finest meshes
-    (p = 2.0). The converged element is therefore 1.6 per cent below the
+    (p = 2.0). The converged element is therefore 1.9 per cent below the
     formula, which is within the accuracy of the formula itself: it is a
     straight-line fit of Batdorf's Galerkin solution of a Donnell-type
     equation, and Table 1, p. 20, of TN 1344 gives k_s = 153.0 at Z = 1000 in
@@ -443,10 +455,16 @@ def test_linear_buckling_cylinder_torsion_isotropic(refinement=1):
     formula the paper gives, and the interpolation adds an error of its
     own. A cylinder with the R and L of
     test_linear_buckling_cylinder_Nxy and ``t = 1 mm``, Z = 992, nine to ten
-    waves, converges to 0.995 of the formula (ratios 1.1258, 1.0543, 1.0283,
+    waves, converges with ``inplane = 0`` to 0.995 of the formula (ratios 1.1258, 1.0543, 1.0283,
     1.0153, 1.0085 for ntheta = 80, 120, 160, 200, 240), but needs about
     twice the elements for the same accuracy, which is why the longer
     cylinder is used here.
+
+    The loads fell by 0.32 to 0.34 per cent, ``refinement`` 1 to 3, when the
+    geometric stiffness received the slopes of the in-plane displacements,
+    the default ``inplane = 1``; with ``inplane = 0`` they are 613634.3 and
+    589342.8 N/m with ``refinement`` 1 and 2, and 0.984 of the formula
+    extrapolated.
 
     The default ``refinement=1``, ``ntheta = 64``, compares ``N_xy`` with
     the value of the table pre-determined by this same test, with a
@@ -579,10 +597,13 @@ def test_linear_buckling_cylinder_torsion_isotropic(refinement=1):
 
     # NOTE Nxy_cr in N/m pre-determined with this same test at the same
     #      refinement, see the table of the docstring. The tolerance, rtol =
-    #      1e-4, is for the round-off of other platforms and solvers only
+    #      1e-4, is for the round-off of other platforms and solvers only.
+    #      The values up to version 0.12.4, 613634.33 and 589342.80, came from
+    #      a geometric stiffness without the slopes of the in-plane
+    #      displacements, now inplane=0
     predetermined = {
-        1: 613634.33,
-        2: 589342.80,
+        1: 611539.36,
+        2: 587418.81,
     }
     if refinement in predetermined:
         assert isclose(Nxy_cr, predetermined[refinement], rtol=1e-4)
