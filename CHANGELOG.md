@@ -23,8 +23,9 @@
     1.04 for five waves with R/t = 100;
   - cylinders under torsion of the tests, five waves or more: 1.001 to
     1.003;
-  - flat plates that buckle out of their plane and cruciform columns in
-    torsion: 1, no change.
+  - flat plates without coupling of membrane and bending (`B = 0`) that
+    buckle out of their plane, and cruciform columns in torsion: 1, no
+    change.
 - Frequencies and stability under preload with `KC0 + KG` change in the same
   way: under compression they fall, under tension they rise.
 - **To get the old values**, pass `inplane=0` to `update_KG` and

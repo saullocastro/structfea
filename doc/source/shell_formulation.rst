@@ -461,9 +461,13 @@ stated otherwise, have the following ratios without and with the terms of
     * - cruciform, torsion
       - 1.00
 
-A flat plate has separate problems for `w` and for `u`, `v`, and its
-buckling loads do not change, nor does the torsional buckling of a cruciform
-column, in which every plate moves along its normal.
+In a flat plate with `\boldsymbol{B} = \boldsymbol{0}` the problems for `w`
+and for `u`, `v` are separate, and the loads at which it buckles out of its
+plane do not change; nor does the torsional buckling of a cruciform column, in
+which every plate moves along its normal. With `\boldsymbol{B} \neq
+\boldsymbol{0}`, from an unsymmetric laminate or an offset of the reference
+surface, `u` and `v` take part in these modes and add to the work, and modes
+of a plate in its own plane change in any case.
 
 **The set is consistent.** For a small rigid turn `\boldsymbol{\theta}` the
 slopes are `\boldsymbol{\theta} \times \boldsymbol{e}_a`, and
