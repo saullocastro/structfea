@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Beam property module (structfea.beamprop) &#8212; structfea main</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'beamprop';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saullocastro.github.io/structfea/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'main';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Variational asymptotic sectional analysis (structfea.vabs)" href="vabs.html" />
+    <link rel="prev" title="Shell property utils module (structfea.shellprop_utils)" href="shellprop_utils.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">structfea main</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="fe_overview.html">Finite elements</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="quad4.html">Quad4 - Quadrilateral element with mixed integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.quad4</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="quad4r.html">Quad4R - Quadrilateral element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.quad4r</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="tria3dsg.html">Tria3DSG - Triangular element with discrete shear gap (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.tria3dsg</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="tria3r.html">Tria3R - Triangular element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.tria3r</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="beamc.html">BeamC - Consistent Timoshenko 3D beam element (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamc</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="beamlr.html">BeamLR - Linear Timoshenko 3D beam element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamlr</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="spring.html">Spring - 3D spring element with constant stiffnesses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.spring</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="truss.html">Truss - Linear truss 3D element with analytical integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.truss</span></code>)</a></li>
+
+
+
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="properties.html">Properties</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="shellprop.html">Shell property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.shellprop</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="shellprop_utils.html">Shell property utils module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.shellprop_utils</span></code>)</a></li>
+
+
+
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Beam property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamprop</span></code>)</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="vabs.html">Variational asymptotic sectional analysis (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.vabs</span></code>)</a></li>
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="corotational.html">Co-rotational kinematics, EICR (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.corotational</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver_static.html">Linear static solution (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.static</span></code>)</a></li>
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_inertia_relief.html">Static analysis with inertia relief (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.inertia_relief</span></code>)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="solver_analysis.html">Static analyses of a model given by callables (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.analysis</span></code>)</a></li>
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_convergence.html">Convergence criteria of the non-linear solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.convergence</span></code>)</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_newton_raphson.html">Newton-Raphson solver (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.newton_raphson</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_arc_length.html">Arc-length solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.arc_length</span></code>)</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_callbacks.html">Calls to the callables of the non-linear solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.callbacks</span></code>)</a></li>
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_eigen.html">Eigenvalue analyses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.eigen</span></code>)</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_arpackutils.html">Utilities for ARPACK, against the Intel MKL bug of <code class="docutils literal notranslate"><span class="pre">dsteqr</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.arpackutils</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_sparseutils.html">Utilities for sparse matrices (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.sparseutils</span></code>)</a></li>
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_logger.html">Log messages of the solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.logger</span></code>)</a></li>
+
+
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="api.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="properties.html" class="nav-link">Properties</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Beam property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamprop</span></code>)</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="beam-property-module-structfea-beamprop">
+<span id="module-structfea.beamprop"></span><h1>Beam property module (<a class="reference internal" href="#module-structfea.beamprop" title="structfea.beamprop"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamprop</span></code></a>)<a class="headerlink" href="#beam-property-module-structfea-beamprop" title="Link to this heading">#</a></h1>
+<p>Defines <a class="reference internal" href="#structfea.beamprop.BeamProp" title="structfea.beamprop.BeamProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamProp</span></code></a>, the cross-section and material properties read
+by the elements <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>, <a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a> and <a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a>.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">structfea.beamprop.</span></span><span class="sig-name descname"><span class="pre">BeamProp</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp" title="Link to this definition">#</a></dt>
+<dd><p>General class to represent beam properties.</p>
+<p>No shear correction factors or geometric correction factors are applied
+internally during the calculation of the structural matrices; any
+correction must be applied by the user to the attributes.</p>
+<p>The constructor takes no argument and sets all attributes to <code class="docutils literal notranslate"><span class="pre">0</span></code>. The
+attributes are read, each time it is called, by the <code class="docutils literal notranslate"><span class="pre">update_*</span></code> methods
+of <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>, <a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a> and <a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a> that receive
+the property.</p>
+<p>The integrals over the cross section are taken with the coordinates <span class="math notranslate nohighlight">\(y\)</span>
+and <span class="math notranslate nohighlight">\(z\)</span> of the element coordinate system, measured from the beam axis
+that joins the two nodes of the element.</p>
+<p><code class="docutils literal notranslate"><span class="pre">G12</span></code>, <code class="docutils literal notranslate"><span class="pre">G13</span></code> and <code class="docutils literal notranslate"><span class="pre">GJ</span></code> follow <code class="docutils literal notranslate"><span class="pre">G</span></code> until they are set: reading
+<code class="docutils literal notranslate"><span class="pre">G12</span></code> or <code class="docutils literal notranslate"><span class="pre">G13</span></code> returns <code class="docutils literal notranslate"><span class="pre">G</span></code>, and reading <code class="docutils literal notranslate"><span class="pre">GJ</span></code> returns <code class="docutils literal notranslate"><span class="pre">G*J</span></code>,
+with the values of <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code> at the time of reading. Once set, the
+attribute keeps its own value, independently of <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code>, until
+it is deleted, e.g. <code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">prop.G12</span></code>, which makes it follow <code class="docutils literal notranslate"><span class="pre">G</span></code> again.
+A property that sets only <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code> uses <code class="docutils literal notranslate"><span class="pre">G</span></code> in the two
+transverse shear planes and <code class="docutils literal notranslate"><span class="pre">G*J</span></code> in torsion.</p>
+<p>The elements read the stiffness of the cross section through the
+sectional stiffness matrix <code class="docutils literal notranslate"><span class="pre">C</span></code>, see the Notes. <code class="docutils literal notranslate"><span class="pre">C</span></code> follows the 11
+stiffness attributes <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">G12</span></code>, <code class="docutils literal notranslate"><span class="pre">G13</span></code>, <code class="docutils literal notranslate"><span class="pre">GJ</span></code>, <code class="docutils literal notranslate"><span class="pre">Ay</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Az</span></code>, <code class="docutils literal notranslate"><span class="pre">Iyy</span></code>, <code class="docutils literal notranslate"><span class="pre">Izz</span></code> and <code class="docutils literal notranslate"><span class="pre">Iyz</span></code> until it is set: reading <code class="docutils literal notranslate"><span class="pre">C</span></code>
+returns the matrix built from them. Once set, <code class="docutils literal notranslate"><span class="pre">C</span></code> keeps its own 21
+independent entries and the elements no longer read the 11 attributes,
+until it is deleted, <code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">prop.C</span></code>. A property that does not set <code class="docutils literal notranslate"><span class="pre">C</span></code>
+gives the matrices of the 11 stiffness attributes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">C</span></code> must be positive semi-definite: the strain energy per unit length,
+see the Notes, must not be negative for any strains. <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> and <a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a> check it each time one of
+their <code class="docutils literal notranslate"><span class="pre">update_*</span></code> methods reads <code class="docutils literal notranslate"><span class="pre">C</span></code>, set or built from the 11
+attributes, and raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a negative diagonal entry, a
+zero diagonal entry with a non-zero entry in its row, or a <code class="docutils literal notranslate"><span class="pre">C</span></code> whose
+Cholesky factorization with diagonal pivoting, after scaling to a unit
+diagonal, fails to a tolerance of <code class="docutils literal notranslate"><span class="pre">1e-10</span></code>. Zero stiffnesses are
+allowed, e.g. <code class="docutils literal notranslate"><span class="pre">GJ</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">Iyy</span> <span class="pre">=</span> <span class="pre">0</span></code> in a planar model whose
+out-of-plane degrees of freedom are constrained. With couplings other
+than <code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">3]</span></code>, <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> needs <code class="docutils literal notranslate"><span class="pre">C</span></code> positive definite, see the
+Notes. <a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a> does not check <code class="docutils literal notranslate"><span class="pre">C</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>A,</strong><span class="classifier">float</span></dt><dd><p>Area of the cross section, dimension length squared.</p>
+</dd>
+<dt><strong>E,</strong><span class="classifier">float</span></dt><dd><p>Young modulus, force per unit area.</p>
+</dd>
+<dt><strong>G,</strong><span class="classifier">float</span></dt><dd><p>Shear modulus, force per unit area. It is the value of <code class="docutils literal notranslate"><span class="pre">G12</span></code> and
+<code class="docutils literal notranslate"><span class="pre">G13</span></code> when they are not set, and it multiplies <code class="docutils literal notranslate"><span class="pre">J</span></code> in <code class="docutils literal notranslate"><span class="pre">GJ</span></code> when
+<code class="docutils literal notranslate"><span class="pre">GJ</span></code> is not set.</p>
+</dd>
+<dt><strong>G12,</strong><span class="classifier">float</span></dt><dd><p>Transverse shear modulus of the element plane <span class="math notranslate nohighlight">\(xy\)</span>, of the bending
+with the displacement <span class="math notranslate nohighlight">\(v\)</span>, force per unit area. Returns <code class="docutils literal notranslate"><span class="pre">G</span></code> when
+not set.</p>
+</dd>
+<dt><strong>G13,</strong><span class="classifier">float</span></dt><dd><p>Transverse shear modulus of the element plane <span class="math notranslate nohighlight">\(xz\)</span>, of the bending
+with the displacement <span class="math notranslate nohighlight">\(w\)</span>, force per unit area. Returns <code class="docutils literal notranslate"><span class="pre">G</span></code> when
+not set.</p>
+</dd>
+<dt><strong>GJ,</strong><span class="classifier">float</span></dt><dd><p>Torsional stiffness, dimension force times length squared. Returns
+<code class="docutils literal notranslate"><span class="pre">G*J</span></code> when not set.</p>
+</dd>
+<dt><strong>Iyy,</strong><span class="classifier">float</span></dt><dd><p>Second moment of area about the y axis, the integral of the square of
+<span class="math notranslate nohighlight">\(z\)</span> over the cross section, dimension length to the fourth.</p>
+</dd>
+<dt><strong>Izz,</strong><span class="classifier">float</span></dt><dd><p>Second moment of area about the z axis, the integral of the square of
+<span class="math notranslate nohighlight">\(y\)</span> over the cross section, dimension length to the fourth.</p>
+</dd>
+<dt><strong>Iyz,</strong><span class="classifier">float</span></dt><dd><p>Product moment of area, the integral of <span class="math notranslate nohighlight">\(y\)</span> times <span class="math notranslate nohighlight">\(z\)</span> over the cross
+section, dimension length to the fourth.</p>
+</dd>
+<dt><strong>J,</strong><span class="classifier">float</span></dt><dd><p>Torsion constant, dimension length to the fourth. The elements use it
+only through <code class="docutils literal notranslate"><span class="pre">GJ</span></code>, when <code class="docutils literal notranslate"><span class="pre">GJ</span></code> is not set.</p>
+</dd>
+<dt><strong>Ay,</strong><span class="classifier">float</span></dt><dd><p>Integral of <span class="math notranslate nohighlight">\(y\)</span> over the cross section, dimension length cubed.</p>
+</dd>
+<dt><strong>Az,</strong><span class="classifier">float</span></dt><dd><p>Integral of <span class="math notranslate nohighlight">\(z\)</span> over the cross section, dimension length cubed.</p>
+</dd>
+<dt><strong>intrho,</strong><span class="classifier">float</span></dt><dd><p>Integral of the density over the cross section, dimension mass per
+unit length.</p>
+</dd>
+<dt><strong>intrhoy,</strong><span class="classifier">float</span></dt><dd><p>Integral of <span class="math notranslate nohighlight">\(y\)</span> times the density over the cross section, dimension
+mass.</p>
+</dd>
+<dt><strong>intrhoz,</strong><span class="classifier">float</span></dt><dd><p>Integral of <span class="math notranslate nohighlight">\(z\)</span> times the density over the cross section, dimension
+mass.</p>
+</dd>
+<dt><strong>intrhoy2,</strong><span class="classifier">float</span></dt><dd><p>Integral of the square of <span class="math notranslate nohighlight">\(y\)</span> times the density over the cross
+section, dimension mass times length.</p>
+</dd>
+<dt><strong>intrhoz2,</strong><span class="classifier">float</span></dt><dd><p>Integral of the square of <span class="math notranslate nohighlight">\(z\)</span> times the density over the cross
+section, dimension mass times length.</p>
+</dd>
+<dt><strong>intrhoyz,</strong><span class="classifier">float</span></dt><dd><p>Integral of <span class="math notranslate nohighlight">\(y\)</span> times <span class="math notranslate nohighlight">\(z\)</span> times the density over the cross section,
+dimension mass times length.</p>
+</dd>
+<dt><strong>C,</strong><span class="classifier">np.ndarray</span></dt><dd><p>Sectional stiffness matrix, shape <code class="docutils literal notranslate"><span class="pre">(6,</span> <span class="pre">6)</span></code>, symmetric, of the
+strains <span class="math notranslate nohighlight">\(\{\bar{\varepsilon}, \bar{\gamma}_y, \bar{\gamma}_z,
+\kappa_x, \kappa_y, \kappa_z\}\)</span>, see the Notes; dimension force
+times length to the number of its indices <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">j</span></code> that are
+<code class="docutils literal notranslate"><span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">4</span></code> or <code class="docutils literal notranslate"><span class="pre">5</span></code>, e.g. force for <code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">0]</span></code> and force times
+length squared for <code class="docutils literal notranslate"><span class="pre">C[4,</span> <span class="pre">4]</span></code>. Reading it returns a copy, which is
+the matrix of the 11 stiffness attributes when <code class="docutils literal notranslate"><span class="pre">C</span></code> is not set. It
+can be set with any array-like of shape <code class="docutils literal notranslate"><span class="pre">(6,</span> <span class="pre">6)</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">yu_to_structfea(sec.Kt)</span></code> of <a class="reference internal" href="vabs.html#module-structfea.vabs" title="structfea.vabs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.vabs</span></code></a>, whose asymmetry, if
+any, must not exceed <code class="docutils literal notranslate"><span class="pre">1e-10</span></code> times its largest entry; the
+symmetric part is stored. It must be positive semi-definite, see
+above.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The attributes are the following integrals over the cross section, where
+<span class="math notranslate nohighlight">\(\rho\)</span> Is the density:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Iyy</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z z^2 dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Izz</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y^2 dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Iyz</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y z dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Ay</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Az</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z z dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrho</span></code>: <span class="math notranslate nohighlight">\(\int_{y_e} \int_{z_e} \rho(y, z) dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrhoy</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y \rho(y, z) dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrhoz</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z z \rho(y, z) dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrhoy2</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y^2 \rho(y, z) dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrhoz2</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z z^2 \rho(y, z) dy dz\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intrhoyz</span></code>: <span class="math notranslate nohighlight">\(\int_y \int_z y z \rho(y, z) dy dz\)</span></p></li>
+</ul>
+<p>In the beam elements, see <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>, the transverse shear strains
+of the rigid cross section at the point <span class="math notranslate nohighlight">\((y, z)\)</span> are <span class="math notranslate nohighlight">\(\gamma_{xy} - z
+{r_x}_{,x}\)</span> and <span class="math notranslate nohighlight">\(\gamma_{xz} + y {r_x}_{,x}\)</span>, where <span class="math notranslate nohighlight">\(\gamma_{xy}\)</span> and
+<span class="math notranslate nohighlight">\(\gamma_{xz}\)</span> are those of the beam axis and <span class="math notranslate nohighlight">\({r_x}_{,x}\)</span> is the twist.
+With <span class="math notranslate nohighlight">\(G_{12}\)</span> = <code class="docutils literal notranslate"><span class="pre">G12</span></code> multiplying the first and <span class="math notranslate nohighlight">\(G_{13}\)</span> = <code class="docutils literal notranslate"><span class="pre">G13</span></code>
+the second, their integral over the cross section gives the shear part
+of the strain energy per unit length, <span class="math notranslate nohighlight">\(\frac{1}{2} \boldsymbol{\gamma}^\top \boldsymbol{D}_s
+\boldsymbol{\gamma}\)</span> with <span class="math notranslate nohighlight">\(\boldsymbol{\gamma} = \{\gamma_{xy}, \gamma_{xz},
+{r_x}_{,x}\}^\top\)</span> and</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{D}_s = \begin{bmatrix}
+    G_{12} A &amp; 0 &amp; -G_{12} A_z \\
+    0 &amp; G_{13} A &amp; G_{13} A_y \\
+    -G_{12} A_z &amp; G_{13} A_y &amp; G_{12} I_{yy} + G_{13} I_{zz}
+\end{bmatrix}\end{split}\]</div>
+<p>The elements replace the last entry, the torsional stiffness of the
+rigid cross section without warping, by <code class="docutils literal notranslate"><span class="pre">GJ</span></code>, given by the user, e.g.
+<span class="math notranslate nohighlight">\(G J\)</span> with the torsion constant <span class="math notranslate nohighlight">\(J\)</span> <a class="reference internal" href="#r10aeaa8416ca-1" id="id1">[1]</a> of the Saint-Venant torsion,
+in which the cross section warps freely. <code class="docutils literal notranslate"><span class="pre">G12</span></code> and <code class="docutils literal notranslate"><span class="pre">G13</span></code> also enter
+the shape functions of <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>, through its shear parameters
+<span class="math notranslate nohighlight">\(\alpha_y\)</span> and <span class="math notranslate nohighlight">\(\alpha_z\)</span> without couplings. With non-zero <code class="docutils literal notranslate"><span class="pre">Ay</span></code> and <code class="docutils literal notranslate"><span class="pre">Az</span></code>, i.e. when the beam axis
+is not the centroidal axis, the axial strain is coupled with the bending
+curvatures and the transverse shear strains with the twist.
+<code class="docutils literal notranslate"><span class="pre">intrhoy</span></code>, <code class="docutils literal notranslate"><span class="pre">intrhoz</span></code> and <code class="docutils literal notranslate"><span class="pre">intrhoyz</span></code> couple the inertia of the
+translations and of the rotations, see <a class="reference internal" href="beamc.html#structfea.beamc.BeamC.update_M" title="structfea.beamc.BeamC.update_M"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BeamC.update_M()</span></code></a>.</p>
+<p><strong>Sectional stiffness matrix.</strong> <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> and <a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a>
+take the strain energy per unit length as <span class="math notranslate nohighlight">\(\frac{1}{2}
+\boldsymbol{\epsilon}^\top \boldsymbol{C} \boldsymbol{\epsilon}\)</span>,
+with <span class="math notranslate nohighlight">\(\boldsymbol{C}\)</span> = <code class="docutils literal notranslate"><span class="pre">C</span></code> and the generalized strains of the beam
+axis</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\epsilon} = \{\bar{\varepsilon}, \bar{\gamma}_y,
+\bar{\gamma}_z, \kappa_x, \kappa_y, \kappa_z\}^\top
+= \{u_{,x}, v_{,x} - r_z, w_{,x} + r_y, {r_x}_{,x}, -{r_z}_{,x},
+{r_y}_{,x}\}^\top\]</div>
+<p>i.e. the index <code class="docutils literal notranslate"><span class="pre">0</span></code> is the axial strain, <code class="docutils literal notranslate"><span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">2</span></code> are the
+transverse shear strains of the planes <span class="math notranslate nohighlight">\(xy\)</span> and <span class="math notranslate nohighlight">\(xz\)</span>, <code class="docutils literal notranslate"><span class="pre">3</span></code> is the
+twist, and <code class="docutils literal notranslate"><span class="pre">4</span></code> and <code class="docutils literal notranslate"><span class="pre">5</span></code> are the curvatures that give the axial strain
+<span class="math notranslate nohighlight">\(\bar{\varepsilon} + y \kappa_y + z \kappa_z\)</span> at the point <span class="math notranslate nohighlight">\((y, z)\)</span>
+of the rigid cross section. The work-conjugate sectional forces
+<span class="math notranslate nohighlight">\(\boldsymbol{C} \boldsymbol{\epsilon}\)</span> are <span class="math notranslate nohighlight">\(\{N, V_y, V_z, M_x, M_z,
+M_y\}\)</span>, with <span class="math notranslate nohighlight">\(M_z = \int \sigma_{xx} y \, dA\)</span> and <span class="math notranslate nohighlight">\(M_y = \int
+\sigma_{xx} z \, dA\)</span>. This is the order of <a class="reference internal" href="vabs.html#structfea.vabs.yu_to_structfea" title="structfea.vabs.yu_to_structfea"><code class="xref py py-func docutils literal notranslate"><span class="pre">yu_to_structfea()</span></code></a>,
+which converts the generalized Timoshenko stiffness matrix of the
+strains <span class="math notranslate nohighlight">\(\{\gamma_{11}, 2\gamma_{12}, 2\gamma_{13}, \kappa_1,
+\kappa_2, \kappa_3\}\)</span> of VABS <a class="reference internal" href="#r10aeaa8416ca-2" id="id2">[2]</a>, e.g. <code class="docutils literal notranslate"><span class="pre">CrossSection.Kt</span></code> of
+<a class="reference internal" href="vabs.html#module-structfea.vabs" title="structfea.vabs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.vabs</span></code></a>: with <span class="math notranslate nohighlight">\(x_2 = y\)</span> and <span class="math notranslate nohighlight">\(x_3 = z\)</span>, <span class="math notranslate nohighlight">\(\kappa_1 =
+\kappa_x\)</span>, <span class="math notranslate nohighlight">\(\kappa_2 = \kappa_z\)</span> and <span class="math notranslate nohighlight">\(\kappa_3 = -\kappa_y\)</span>, so
+the VABS indices <code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">3,</span> <span class="pre">4,</span> <span class="pre">5</span></code> become <code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">3,</span> <span class="pre">5,</span> <span class="pre">4</span></code>, and
+the entries that couple <span class="math notranslate nohighlight">\(\kappa_3\)</span> with another strain change sign.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">C</span></code> is not set, it is built from the 11 stiffness attributes, as
+the integral over the rigid cross section given below:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{C} = \begin{bmatrix}
+    E A &amp; 0 &amp; 0 &amp; 0 &amp; E A_y &amp; E A_z \\
+    0 &amp; G_{12} A &amp; 0 &amp; -G_{12} A_z &amp; 0 &amp; 0 \\
+    0 &amp; 0 &amp; G_{13} A &amp; G_{13} A_y &amp; 0 &amp; 0 \\
+    0 &amp; -G_{12} A_z &amp; G_{13} A_y &amp; G J &amp; 0 &amp; 0 \\
+    E A_y &amp; 0 &amp; 0 &amp; 0 &amp; E I_{zz} &amp; E I_{yz} \\
+    E A_z &amp; 0 &amp; 0 &amp; 0 &amp; E I_{yz} &amp; E I_{yy}
+\end{bmatrix}\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(G J\)</span> = <code class="docutils literal notranslate"><span class="pre">GJ</span></code>. This pattern has 11 parameters, against the 21
+independent entries of a general symmetric matrix: the extension-shear
+(<code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">1]</span></code>, <code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">2]</span></code>), extension-twist (<code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">3]</span></code>), shear-shear
+(<code class="docutils literal notranslate"><span class="pre">C[1,</span> <span class="pre">2]</span></code>), bending-shear (<code class="docutils literal notranslate"><span class="pre">C[1:3,</span> <span class="pre">4:6]</span></code>) and bending-twist
+(<code class="docutils literal notranslate"><span class="pre">C[3,</span> <span class="pre">4]</span></code>, <code class="docutils literal notranslate"><span class="pre">C[3,</span> <span class="pre">5]</span></code>) couplings of a composite section, e.g. of
+the circumferentially uniform stiffness (CUS) box of <a class="reference internal" href="#r10aeaa8416ca-2" id="id3">[2]</a>, can only be
+given through <code class="docutils literal notranslate"><span class="pre">C</span></code>. When the only coupling of <code class="docutils literal notranslate"><span class="pre">C</span></code> is <code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">3]</span></code>,
+the shear parameters <span class="math notranslate nohighlight">\(\alpha_y\)</span> and <span class="math notranslate nohighlight">\(\alpha_z\)</span> of the shape functions
+of <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> are taken from its diagonal, <span class="math notranslate nohighlight">\(\alpha_y = -12
+C_{44}/(C_{11} L^2)\)</span> and <span class="math notranslate nohighlight">\(\alpha_z = -12 C_{55}/(C_{22} L^2)\)</span>, which
+with the matrix above are <span class="math notranslate nohighlight">\(-12 E I_{zz}/(G_{12} A L^2)\)</span> and <span class="math notranslate nohighlight">\(-12 E
+I_{yy}/(G_{13} A L^2)\)</span>; with any other coupling, including those of
+<code class="docutils literal notranslate"><span class="pre">Ay</span></code>, <code class="docutils literal notranslate"><span class="pre">Az</span></code> and <code class="docutils literal notranslate"><span class="pre">Iyz</span></code>, its shape functions depend on all entries of
+<code class="docutils literal notranslate"><span class="pre">C</span></code>, which must then be positive definite, and the element remains
+exact under nodal loads, see the notes of <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>. The axial
+force of
+the geometric stiffness is the first row of <span class="math notranslate nohighlight">\(\boldsymbol{C}
+\boldsymbol{\epsilon}\)</span>. <a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a> reads only <code class="docutils literal notranslate"><span class="pre">C[0,</span> <span class="pre">0]</span></code>, its
+<span class="math notranslate nohighlight">\(E A\)</span>, and <code class="docutils literal notranslate"><span class="pre">C[3,</span> <span class="pre">3]</span></code>, its <span class="math notranslate nohighlight">\(G J\)</span>. The mass integrals <code class="docutils literal notranslate"><span class="pre">intrho</span></code>, etc.,
+are independent of <code class="docutils literal notranslate"><span class="pre">C</span></code>.</p>
+<p>The shear correction factors <span class="math notranslate nohighlight">\(k_y\)</span> and <span class="math notranslate nohighlight">\(k_z\)</span> of the two planes are
+applied to the moduli, <code class="docutils literal notranslate"><span class="pre">G12</span></code> <span class="math notranslate nohighlight">\(= k_y G\)</span> and <code class="docutils literal notranslate"><span class="pre">G13</span></code> <span class="math notranslate nohighlight">\(= k_z G\)</span>, which
+leaves the torsional stiffness <code class="docutils literal notranslate"><span class="pre">G*J</span></code> unchanged. It is possible to have
+more complex scenarios where the different cross section parameters
+<code class="docutils literal notranslate"><span class="pre">Ay</span></code>, <code class="docutils literal notranslate"><span class="pre">Az</span></code> and <code class="docutils literal notranslate"><span class="pre">GJ</span></code> have different corrections applied due to
+geometric properties. It is the user’s responsability to apply these
+correction factors properly to achieve a general representation of the
+beam element behaviour by means of this property class.</p>
+<p>For beams with homogeneous material along the cross section some of the
+quantities above can be calculated as follows, assuming that <code class="docutils literal notranslate"><span class="pre">rho</span></code> is the
+material density:</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">intrho</span> <span class="pre">=</span> <span class="pre">A*rho</span></code>
+<code class="docutils literal notranslate"><span class="pre">intrhoy2</span> <span class="pre">=</span> <span class="pre">Izz*rho</span></code>
+<code class="docutils literal notranslate"><span class="pre">intrhoz2</span> <span class="pre">=</span> <span class="pre">Iyy*rho</span></code>
+<code class="docutils literal notranslate"><span class="pre">intrhoyz</span> <span class="pre">=</span> <span class="pre">Iyz*rho</span></code></p>
+</div></blockquote>
+<p class="rubric">References</p>
+<div role="list" class="citation-list">
+<div class="citation" id="r10aeaa8416ca-1" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Torsion constant, Wikipedia,
+<a class="reference external" href="https://en.wikipedia.org/wiki/Torsion_constant">https://en.wikipedia.org/wiki/Torsion_constant</a></p>
+</div>
+<div class="citation" id="r10aeaa8416ca-2" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>Yu, W., Hodges, D. H., and Ho, J. C., “Variational asymptotic
+beam sectional analysis – An updated version”, International
+Journal of Engineering Science, 59, pp. 40–64, 2012.
+<a class="reference external" href="https://doi.org/10.1016/j.ijengsci.2012.03.006">https://doi.org/10.1016/j.ijengsci.2012.03.006</a></p>
+</div>
+</div>
+<p class="rubric">Examples</p>
+<p>A steel square section of side <code class="docutils literal notranslate"><span class="pre">0.05</span></code>, in SI units:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">structfea.beamprop</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeamProp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span> <span class="o">=</span> <span class="n">BeamProp</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">A</span> <span class="o">=</span> <span class="mf">0.05</span><span class="o">*</span><span class="mf">0.05</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">E</span> <span class="o">=</span> <span class="mf">203e9</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">G</span> <span class="o">=</span> <span class="mf">78e9</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">Iyy</span> <span class="o">=</span> <span class="n">prop</span><span class="o">.</span><span class="n">Izz</span> <span class="o">=</span> <span class="mf">0.05</span><span class="o">**</span><span class="mi">4</span><span class="o">/</span><span class="mi">12</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">J</span> <span class="o">=</span> <span class="n">prop</span><span class="o">.</span><span class="n">Iyy</span> <span class="o">+</span> <span class="n">prop</span><span class="o">.</span><span class="n">Izz</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">intrho</span> <span class="o">=</span> <span class="mi">7830</span><span class="o">*</span><span class="n">prop</span><span class="o">.</span><span class="n">A</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prop</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(6, 6)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">prop</span><span class="o">.</span><span class="n">G12</span><span class="p">)</span>
+<span class="go">78000000000.0</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.A">
+<span class="sig-name descname"><span class="pre">A</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.A" title="Link to this definition">#</a></dt>
+<dd><p>A: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.Ay">
+<span class="sig-name descname"><span class="pre">Ay</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.Ay" title="Link to this definition">#</a></dt>
+<dd><p>Ay: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.Az">
+<span class="sig-name descname"><span class="pre">Az</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.Az" title="Link to this definition">#</a></dt>
+<dd><p>Az: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.C">
+<span class="sig-name descname"><span class="pre">C</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.C" title="Link to this definition">#</a></dt>
+<dd><p>Return the sectional stiffness matrix <code class="docutils literal notranslate"><span class="pre">C</span></code></p>
+<p>The matrix read by the elements: the matrix set, or the matrix built
+from the 11 stiffness attributes <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">E</span></code>, <code class="docutils literal notranslate"><span class="pre">G12</span></code>, <code class="docutils literal notranslate"><span class="pre">G13</span></code>, <code class="docutils literal notranslate"><span class="pre">GJ</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Ay</span></code>, <code class="docutils literal notranslate"><span class="pre">Az</span></code>, <code class="docutils literal notranslate"><span class="pre">Iyy</span></code>, <code class="docutils literal notranslate"><span class="pre">Izz</span></code> and <code class="docutils literal notranslate"><span class="pre">Iyz</span></code> when <code class="docutils literal notranslate"><span class="pre">C</span></code> is not set. A
+copy is returned: changing it does not change the property.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>C</strong><span class="classifier">np.ndarray</span></dt><dd><p>Symmetric matrix of shape <code class="docutils literal notranslate"><span class="pre">(6,</span> <span class="pre">6)</span></code>, in the order of the strains
+and the dimensions given in the attribute <code class="docutils literal notranslate"><span class="pre">C</span></code> of the class.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.E">
+<span class="sig-name descname"><span class="pre">E</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.E" title="Link to this definition">#</a></dt>
+<dd><p>E: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.G">
+<span class="sig-name descname"><span class="pre">G</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.G" title="Link to this definition">#</a></dt>
+<dd><p>G: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.G12">
+<span class="sig-name descname"><span class="pre">G12</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.G12" title="Link to this definition">#</a></dt>
+<dd><p>Return the transverse shear modulus <code class="docutils literal notranslate"><span class="pre">G12</span></code> of the element plane <span class="math notranslate nohighlight">\(xy\)</span></p>
+<p>The value read by the elements: the value set, or <code class="docutils literal notranslate"><span class="pre">G</span></code> when <code class="docutils literal notranslate"><span class="pre">G12</span></code> is not set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>G12</strong><span class="classifier">float</span></dt><dd><p>The transverse shear modulus <code class="docutils literal notranslate"><span class="pre">G12</span></code> of the element plane <span class="math notranslate nohighlight">\(xy\)</span>, force per unit area.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.G13">
+<span class="sig-name descname"><span class="pre">G13</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.G13" title="Link to this definition">#</a></dt>
+<dd><p>Return the transverse shear modulus <code class="docutils literal notranslate"><span class="pre">G13</span></code> of the element plane <span class="math notranslate nohighlight">\(xz\)</span></p>
+<p>The value read by the elements: the value set, or <code class="docutils literal notranslate"><span class="pre">G</span></code> when <code class="docutils literal notranslate"><span class="pre">G13</span></code> is not set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>G13</strong><span class="classifier">float</span></dt><dd><p>The transverse shear modulus <code class="docutils literal notranslate"><span class="pre">G13</span></code> of the element plane <span class="math notranslate nohighlight">\(xz\)</span>, force per unit area.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.GJ">
+<span class="sig-name descname"><span class="pre">GJ</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.GJ" title="Link to this definition">#</a></dt>
+<dd><p>Return the torsional stiffness <code class="docutils literal notranslate"><span class="pre">GJ</span></code></p>
+<p>The value read by the elements: the value set, or <code class="docutils literal notranslate"><span class="pre">G*J</span></code> when <code class="docutils literal notranslate"><span class="pre">GJ</span></code> is not set, with the values of <code class="docutils literal notranslate"><span class="pre">G</span></code> and <code class="docutils literal notranslate"><span class="pre">J</span></code> at the time of reading.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>GJ</strong><span class="classifier">float</span></dt><dd><p>The torsional stiffness <code class="docutils literal notranslate"><span class="pre">GJ</span></code>, force times length squared.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.Iyy">
+<span class="sig-name descname"><span class="pre">Iyy</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.Iyy" title="Link to this definition">#</a></dt>
+<dd><p>Iyy: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.Iyz">
+<span class="sig-name descname"><span class="pre">Iyz</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.Iyz" title="Link to this definition">#</a></dt>
+<dd><p>Iyz: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.Izz">
+<span class="sig-name descname"><span class="pre">Izz</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.Izz" title="Link to this definition">#</a></dt>
+<dd><p>Izz: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.J">
+<span class="sig-name descname"><span class="pre">J</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.J" title="Link to this definition">#</a></dt>
+<dd><p>J: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrho">
+<span class="sig-name descname"><span class="pre">intrho</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrho" title="Link to this definition">#</a></dt>
+<dd><p>intrho: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrhoy">
+<span class="sig-name descname"><span class="pre">intrhoy</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrhoy" title="Link to this definition">#</a></dt>
+<dd><p>intrhoy: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrhoy2">
+<span class="sig-name descname"><span class="pre">intrhoy2</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrhoy2" title="Link to this definition">#</a></dt>
+<dd><p>intrhoy2: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrhoyz">
+<span class="sig-name descname"><span class="pre">intrhoyz</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrhoyz" title="Link to this definition">#</a></dt>
+<dd><p>intrhoyz: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrhoz">
+<span class="sig-name descname"><span class="pre">intrhoz</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrhoz" title="Link to this definition">#</a></dt>
+<dd><p>intrhoz: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.beamprop.BeamProp.intrhoz2">
+<span class="sig-name descname"><span class="pre">intrhoz2</span></span><a class="headerlink" href="#structfea.beamprop.BeamProp.intrhoz2" title="Link to this definition">#</a></dt>
+<dd><p>intrhoz2: ‘double’</p>
+</dd></dl>
+
+</dd></dl>
+
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The theory of this module in context: <a class="reference internal" href="beam_properties.html"><span class="doc">Beam properties</span></a>.</p>
+</div>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="shellprop_utils.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Shell property utils module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.shellprop_utils</span></code>)</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="vabs.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Variational asymptotic sectional analysis (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.vabs</span></code>)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Beam property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamprop</span></code>)</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp"><code class="docutils literal notranslate"><span class="pre">BeamProp</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.A"><code class="docutils literal notranslate"><span class="pre">BeamProp.A</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.Ay"><code class="docutils literal notranslate"><span class="pre">BeamProp.Ay</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.Az"><code class="docutils literal notranslate"><span class="pre">BeamProp.Az</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.C"><code class="docutils literal notranslate"><span class="pre">BeamProp.C</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.E"><code class="docutils literal notranslate"><span class="pre">BeamProp.E</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.G"><code class="docutils literal notranslate"><span class="pre">BeamProp.G</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.G12"><code class="docutils literal notranslate"><span class="pre">BeamProp.G12</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.G13"><code class="docutils literal notranslate"><span class="pre">BeamProp.G13</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.GJ"><code class="docutils literal notranslate"><span class="pre">BeamProp.GJ</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.Iyy"><code class="docutils literal notranslate"><span class="pre">BeamProp.Iyy</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.Iyz"><code class="docutils literal notranslate"><span class="pre">BeamProp.Iyz</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.Izz"><code class="docutils literal notranslate"><span class="pre">BeamProp.Izz</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.J"><code class="docutils literal notranslate"><span class="pre">BeamProp.J</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrho"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrho</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrhoy"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrhoy</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrhoy2"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrhoy2</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrhoyz"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrhoyz</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrhoz"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrhoz</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.beamprop.BeamProp.intrhoz2"><code class="docutils literal notranslate"><span class="pre">BeamProp.intrhoz2</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/beamprop.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021-2026, Saullo G. P. Castro.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

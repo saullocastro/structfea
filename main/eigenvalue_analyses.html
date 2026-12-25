@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Linear buckling and natural frequencies &#8212; structfea main</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'eigenvalue_analyses';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saullocastro.github.io/structfea/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'main';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Eigenvalue solvers and their verification" href="eigenvalue_solvers.html" />
+    <link rel="prev" title="Load- and configuration-dependent loads" href="configuration_dependent_loads.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">structfea main</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Linear buckling and natural frequencies</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="linear-buckling-and-natural-frequencies">
+<h1>Linear buckling and natural frequencies<a class="headerlink" href="#linear-buckling-and-natural-frequencies" title="Link to this heading">#</a></h1>
+<p>The eigenvalue analyses of structfea linearize the behaviour of the structure
+about a reference state: the linear buckling analysis seeks the load
+multipliers at which the stiffness of a linear pre-buckling state vanishes,
+the natural frequency analysis the free vibrations about a state at rest,
+possibly pre-stressed, and the complex frequency analysis the free
+vibrations of a damped system. They use the free-free blocks of the
+assembled matrices, e.g. <code class="docutils literal notranslate"><span class="pre">KC0uu</span> <span class="pre">=</span> <span class="pre">KC0[bu,</span> <span class="pre">:][:,</span> <span class="pre">bu]</span></code>, see
+<a class="reference internal" href="boundary_conditions.html"><span class="doc">Boundary conditions and prescribed displacements</span></a>, and are solved with <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a>,
+<a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.natural_frequency" title="structfea.solver.eigen.natural_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">natural_frequency()</span></code></a> and <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.complex_frequency" title="structfea.solver.eigen.complex_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">complex_frequency()</span></code></a> of
+<a class="reference internal" href="solver_eigen.html#module-structfea.solver.eigen" title="structfea.solver.eigen"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.eigen</span></code></a>, which return the eigenvectors with the size of
+the matrices received, to be expanded by the user, <code class="docutils literal notranslate"><span class="pre">u[bu]</span> <span class="pre">=</span> <span class="pre">eigvecs[:,</span>
+<span class="pre">i]</span></code>. The algorithms that solve and verify them are described in
+<a class="reference internal" href="eigenvalue_solvers.html"><span class="doc">Eigenvalue solvers and their verification</span></a>.</p>
+<section id="linear-buckling">
+<h2>Linear buckling<a class="headerlink" href="#linear-buckling" title="Link to this heading">#</a></h2>
+<p>At a stable equilibrium the second variation of the total potential energy
+is positive for every variation of the configuration; the neutral
+equilibrium criterion, <span class="math notranslate nohighlight">\(\delta^2 V = \delta \boldsymbol{u}^\top \boldsymbol{K}_T \,
+\delta \boldsymbol{u} = 0\)</span> for at least one <span class="math notranslate nohighlight">\(\delta \boldsymbol{u} \ne \boldsymbol{0}\)</span>, marks
+the loss of stability, where the tangent stiffness matrix of
+<a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a> becomes singular. The linear buckling analysis
+takes a linear pre-buckling state: the solution <span class="math notranslate nohighlight">\(\boldsymbol{u}_0\)</span> of the linear
+static system of a reference load, <span class="math notranslate nohighlight">\(\boldsymbol{K}_{C0} \boldsymbol{u}_0 =
+\boldsymbol{F}_{ext}\)</span>, with the pre-buckling rotations neglected, such that
+<span class="math notranslate nohighlight">\(\boldsymbol{K}_{CNL} = \boldsymbol{0}\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{K}_{GNL} = \boldsymbol{0}\)</span>. The geometric
+stiffness matrix of that state, <code class="docutils literal notranslate"><span class="pre">KG</span></code>, is linear in its stresses, hence in
+the load, and the tangent stiffness matrix along the pre-buckling path is
+<span class="math notranslate nohighlight">\(\boldsymbol{K}_{C0} + \lambda \boldsymbol{K}_G\)</span>. It is singular at the load multipliers
+of</p>
+<div class="math notranslate nohighlight" id="equation-ev-buckling">
+<span class="eqno">(1)<a class="headerlink" href="#equation-ev-buckling" title="Link to this equation">#</a></span>\[(\boldsymbol{K}_{C0} + \lambda \boldsymbol{K}_G) \boldsymbol{u} = \boldsymbol{0}\]</div>
+<p>whose lowest positive eigenvalue <span class="math notranslate nohighlight">\(\lambda_1\)</span> gives the critical load
+<span class="math notranslate nohighlight">\(\lambda_1 \boldsymbol{F}_{ext}\)</span> and whose eigenvector is the buckling mode. The
+analysis has three steps:</p>
+<ol class="arabic simple">
+<li><p>the linear static solution <span class="math notranslate nohighlight">\(\boldsymbol{u}_0\)</span> of the reference load, see
+<a class="reference internal" href="linear_analyses.html"><span class="doc">Linear static analyses</span></a>;</p></li>
+<li><p>the geometric stiffness matrix of <span class="math notranslate nohighlight">\(\boldsymbol{u}_0\)</span>: for each element,
+<code class="docutils literal notranslate"><span class="pre">update_probe_xe(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">update_probe_ue(u0)</span></code> and <code class="docutils literal notranslate"><span class="pre">update_KG(KGr,</span>
+<span class="pre">KGc,</span> <span class="pre">KGv,</span> <span class="pre">prop)</span></code>; for the shells, a known constant membrane state can
+be given instead with <code class="docutils literal notranslate"><span class="pre">update_KG_given_stress(Nxx,</span> <span class="pre">Nyy,</span> <span class="pre">Nxy,</span> <span class="pre">KGr,</span> <span class="pre">KGc,</span>
+<span class="pre">KGv)</span></code>, with the stress resultants in the element coordinate system of
+each element, see <a class="reference internal" href="conventions.html"><span class="doc">Conventions</span></a>;</p></li>
+<li><p>the eigenvalue problem <a class="reference internal" href="#equation-ev-buckling">(1)</a> of the free dofs,
+<code class="docutils literal notranslate"><span class="pre">eigvals,</span> <span class="pre">eigvecs</span> <span class="pre">=</span> <span class="pre">linear_buckling(KC0uu,</span> <span class="pre">KGuu,</span> <span class="pre">num_eigvalues=...)</span></code>.</p></li>
+</ol>
+<p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a> returns the positive load multipliers first, in
+increasing order, followed, when fewer than <code class="docutils literal notranslate"><span class="pre">num_eigvalues</span></code> positive ones
+exist, by the negative ones closest to zero, which are the critical load
+multipliers of the reversed reference load: a tensile reference load, which
+has no positive multiplier, thus gives the critical multipliers of the
+compressive one. The infinite load multipliers, e.g. of dofs where <code class="docutils literal notranslate"><span class="pre">KG</span></code>
+has null rows, are discarded by the sparse solvers of symmetric matrices,
+and returned as <code class="docutils literal notranslate"><span class="pre">-inf</span></code>, last, by the dense solvers.</p>
+<p><strong>Preloads and combined loads.</strong> A load that is not scaled by <span class="math notranslate nohighlight">\(\lambda\)</span>,
+e.g. a preload with the geometric stiffness matrix <span class="math notranslate nohighlight">\(\boldsymbol{K}_{G0}\)</span>, belongs
+to the first matrix, since the geometric stiffness matrix is linear in the
+stresses and the stresses of a linear pre-buckling state add up:</p>
+<div class="math notranslate nohighlight" id="equation-ev-preload">
+<span class="eqno">(2)<a class="headerlink" href="#equation-ev-preload" title="Link to this equation">#</a></span>\[(\boldsymbol{K}_{C0} + \boldsymbol{K}_{G0} + \lambda \boldsymbol{K}_G) \boldsymbol{u} = \boldsymbol{0}\]</div>
+<p>solved with <code class="docutils literal notranslate"><span class="pre">linear_buckling(KC0uu</span> <span class="pre">+</span> <span class="pre">KG0uu,</span> <span class="pre">KGuu)</span></code>, which is how the
+critical value of one load component is found with the other components
+kept constant, e.g. the compressive load of a panel under a given shear
+load. A preload beyond its own buckling load makes the first matrix
+indefinite, which <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a> reports, see
+<a class="reference internal" href="eigenvalue_solvers.html"><span class="doc">Eigenvalue solvers and their verification</span></a>.</p>
+<p><strong>Elements.</strong> The beams have <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> for the axial force of the
+pre-buckling state and take the slopes of their geometric stiffness
+matrices from the interpolations of the transverse displacements, such that
+the buckling load includes the reduction due to shear deformation, Eq.
+(2-57) of Timoshenko and Gere (1961, Sec. 2.17, p. 133), see
+<a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> and <a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a>; <a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a> and <a class="reference internal" href="spring.html#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>
+have no geometric stiffness matrix. The integration of the geometric
+stiffness matrices of the shells, the slopes at the centroid of the
+elements with reduced transverse shear and the eccentricity term of the
+rigid offsets of warped quadrilaterals are described with each element, see
+<a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KG" title="structfea.quad4.Quad4.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KG()</span></code></a>, <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_KG()</span></code></a> and
+<a class="reference internal" href="element_choice.html"><span class="doc">Choosing an element</span></a>.</p>
+<p><strong>Limits.</strong> The linear pre-buckling state neglects the pre-buckling
+rotations and the change of the stresses along the path. The critical load
+is that of a bifurcation from the linear path; a structure whose
+pre-buckling path is markedly non-linear, or that is sensitive to
+imperfections, has a limit load that is traced with the non-linear
+analyses of <a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a> and <a class="reference internal" href="arc_length_methods.html"><span class="doc">Arc-length methods</span></a>. A
+geometric stiffness matrix built at a converged non-linear state,
+<code class="docutils literal notranslate"><span class="pre">calc_kG(c,</span> <span class="pre">NLgeom=True)</span></code>, linearizes the stability about that state
+instead.</p>
+</section>
+<section id="follower-loads-and-flutter">
+<h2>Follower loads and flutter<a class="headerlink" href="#follower-loads-and-flutter" title="Link to this heading">#</a></h2>
+<p>With a configuration-dependent load, the load stiffness matrix of the
+reference load, <span class="math notranslate nohighlight">\(\boldsymbol{K}_{F_{ref}}\)</span>, see
+<a class="reference internal" href="configuration_dependent_loads.html"><span class="doc">Load- and configuration-dependent loads</span></a>, adds to the geometric stiffness
+matrix:</p>
+<div class="math notranslate nohighlight" id="equation-ev-follower">
+<span class="eqno">(3)<a class="headerlink" href="#equation-ev-follower" title="Link to this equation">#</a></span>\[\left(\boldsymbol{K}_{C0} + \lambda (\boldsymbol{K}_G + \boldsymbol{K}_{F_{ref}})\right) \boldsymbol{u} = \boldsymbol{0}\]</div>
+<p>an unsymmetric problem when <span class="math notranslate nohighlight">\(\boldsymbol{K}_{F_{ref}}\)</span> is, whose load multipliers
+may be complex; <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a> detects the unsymmetric matrices
+and uses its solvers of unsymmetric matrices, which find the lowest
+positive real load multiplier, the divergence load. A non-conservative
+system may lose its stability by flutter, a dynamic instability that this
+static criterion does not detect: Ziegler’s double pendulum under a
+follower force has no finite load multiplier, its stiffness matrix being
+singular for no value of the load, and loses its stability by flutter, see
+<code class="docutils literal notranslate"><span class="pre">tests/test_solver_linear_buckling.py</span></code>. Its stability is studied with the
+dynamic method below. For a uniform pressure on a closed surface, or on a
+surface whose edges satisfy the conditions of
+<a class="reference internal" href="configuration_dependent_loads.html"><span class="doc">Load- and configuration-dependent loads</span></a>, <span class="math notranslate nohighlight">\(\boldsymbol{K}_{F_{ref}}\)</span> is symmetric and
+the static criterion applies.</p>
+</section>
+<section id="natural-frequencies">
+<h2>Natural frequencies<a class="headerlink" href="#natural-frequencies" title="Link to this heading">#</a></h2>
+<p>The free vibrations <span class="math notranslate nohighlight">\(\boldsymbol{u} \sin(\omega_n t)\)</span> about a state at rest give
+the generalized eigenvalue problem</p>
+<div class="math notranslate nohighlight" id="equation-ev-frequency">
+<span class="eqno">(4)<a class="headerlink" href="#equation-ev-frequency" title="Link to this equation">#</a></span>\[(\boldsymbol{K} - \omega_n^2 \boldsymbol{M}) \boldsymbol{u} = \boldsymbol{0}\]</div>
+<p>solved by <code class="docutils literal notranslate"><span class="pre">omegan,</span> <span class="pre">eigvecs</span> <span class="pre">=</span> <span class="pre">natural_frequency(Kuu,</span> <span class="pre">Muu,</span>
+<span class="pre">num_eigvalues=...)</span></code>, which returns the circular frequencies <span class="math notranslate nohighlight">\(\omega_n\)</span>, in
+rad/s with consistent units, in increasing order. <span class="math notranslate nohighlight">\(\boldsymbol{K}\)</span> is
+<span class="math notranslate nohighlight">\(\boldsymbol{K}_{C0}\)</span>, plus the geometric stiffness matrix of a pre-stress when it
+applies, e.g. <code class="docutils literal notranslate"><span class="pre">KC0uu</span> <span class="pre">+</span> <span class="pre">KGuu</span></code>: a compressive pre-stress lowers the
+frequencies, and the lowest one vanishes at the critical load multiplier of
+<a class="reference internal" href="#equation-ev-buckling">(1)</a>, see <code class="docutils literal notranslate"><span class="pre">tests/test_solver_natural_frequency.py</span></code>. A
+pre-stress beyond the buckling load gives negative <span class="math notranslate nohighlight">\(\omega_n^2\)</span>, returned as
+null frequencies. The mass matrix is assembled with <code class="docutils literal notranslate"><span class="pre">update_M</span></code>, whose
+<code class="docutils literal notranslate"><span class="pre">mtype</span></code> selects the consistent, lumped or reduced-integration mass matrix
+of each element, see <a class="reference internal" href="element_choice.html"><span class="doc">Choosing an element</span></a>. A lumped mass matrix without
+rotary inertia is singular: its massless dofs have infinite eigenvalues,
+which the solvers, seeking the lowest ones, are not troubled by, but which
+the lumped matrix places where its factorization puts them, so a consistent
+mass matrix is preferable when the lowest frequencies matter. The
+unconstrained rigid-body modes of a free structure give null frequencies.</p>
+<p><strong>Dynamic stability.</strong> With <span class="math notranslate nohighlight">\(\boldsymbol{K}\)</span> the tangent stiffness matrix at a
+load level, including the load stiffness of a follower load, e.g. with the
+aerodynamic stiffness matrix of the piston theory, <span class="math notranslate nohighlight">\(\boldsymbol{K}\)</span> is
+unsymmetric and the eigenvalues <span class="math notranslate nohighlight">\(\omega_n^2\)</span> may become complex; <code class="docutils literal notranslate"><span class="pre">omegan</span></code>
+is then the principal square root of the complex eigenvalues. Below the
+flutter load the <span class="math notranslate nohighlight">\(\omega_n^2\)</span> are real and positive; at the flutter load two
+frequencies coalesce, a double root of the frequency equation, and above it
+they become a complex conjugate pair, one of which corresponds to a growing
+motion. This is the dynamic method of Bolotin (1963, Introduction, Secs. 6
+and 7, pp. 12-17), where <span class="math notranslate nohighlight">\(\omega_n\)</span> is the frequency <span class="math notranslate nohighlight">\(\Omega\)</span> of the
+characteristic exponent <span class="math notranslate nohighlight">\(s = i\Omega\)</span>; a real negative <span class="math notranslate nohighlight">\(\omega_n^2\)</span>, i.e. a
+real positive <span class="math notranslate nohighlight">\(s\)</span>, indicates divergence (p. 17). The flutter load of
+Ziegler’s double pendulum and the frequencies below it are checked against
+their analytical values in <code class="docutils literal notranslate"><span class="pre">tests/test_solver_natural_frequency.py</span></code>.</p>
+</section>
+<section id="damped-frequencies">
+<h2>Damped frequencies<a class="headerlink" href="#damped-frequencies" title="Link to this heading">#</a></h2>
+<p>With a damping matrix <span class="math notranslate nohighlight">\(\boldsymbol{C}\)</span>, the free vibrations <span class="math notranslate nohighlight">\(\boldsymbol{u} e^{\lambda
+t}\)</span> of <span class="math notranslate nohighlight">\(\boldsymbol{M} \ddot{\boldsymbol{q}} + \boldsymbol{C} \dot{\boldsymbol{q}} + \boldsymbol{K}
+\boldsymbol{q} = \boldsymbol{0}\)</span> give the quadratic eigenvalue problem</p>
+<div class="math notranslate nohighlight" id="equation-ev-qep">
+<span class="eqno">(5)<a class="headerlink" href="#equation-ev-qep" title="Link to this equation">#</a></span>\[(\lambda^2 \boldsymbol{M} + \lambda \boldsymbol{C} + \boldsymbol{K}) \boldsymbol{u} = \boldsymbol{0}\]</div>
+<p>solved by <code class="docutils literal notranslate"><span class="pre">eigvals,</span> <span class="pre">eigvecs</span> <span class="pre">=</span> <span class="pre">complex_frequency(Kuu,</span> <span class="pre">Cuu,</span> <span class="pre">Muu,</span>
+<span class="pre">num_eigvalues=...)</span></code>, which returns the complex eigenvalues <span class="math notranslate nohighlight">\(\lambda\)</span>, one
+per complex conjugate pair, with <span class="math notranslate nohighlight">\(\mathrm{Im}(\lambda) \ge 0\)</span>, and the
+complex eigenvectors. With <span class="math notranslate nohighlight">\(\lambda = -\zeta \omega_n \pm i \omega_d\)</span>, the
+damped circular frequency is <span class="math notranslate nohighlight">\(\omega_d = |\mathrm{Im}(\lambda)|\)</span>,
+<code class="docutils literal notranslate"><span class="pre">abs(eigvals.imag)</span></code>, and the damping ratio <span class="math notranslate nohighlight">\(\zeta =
+-\mathrm{Re}(\lambda)/|\lambda|\)</span>, <code class="docutils literal notranslate"><span class="pre">-eigvals.real/abs(eigvals)</span></code>: a single
+dof, <span class="math notranslate nohighlight">\(m \lambda^2 + c \lambda + k = 0\)</span>, has the roots <span class="math notranslate nohighlight">\(\lambda = -\zeta
+\omega_n \pm i \omega_n \sqrt{1 - \zeta^2}\)</span> for <span class="math notranslate nohighlight">\(\zeta &lt; 1\)</span>, with <span class="math notranslate nohighlight">\(\omega_n
+= \sqrt{k/m} = |\lambda|\)</span> and <span class="math notranslate nohighlight">\(\zeta = c/(2\sqrt{k m})\)</span>. A real <span class="math notranslate nohighlight">\(\lambda\)</span>,
+e.g. of an overdamped mode, gives <span class="math notranslate nohighlight">\(\omega_d = 0\)</span>, and a positive
+<span class="math notranslate nohighlight">\(\mathrm{Re}(\lambda)\)</span> a growing motion, i.e. an unstable system, by
+flutter when <span class="math notranslate nohighlight">\(\lambda\)</span> is complex. With <span class="math notranslate nohighlight">\(\boldsymbol{C} = \boldsymbol{0}\)</span>, <span class="math notranslate nohighlight">\(\lambda = i
+\omega_n\)</span>, with the <span class="math notranslate nohighlight">\(\omega_n\)</span> of <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.natural_frequency" title="structfea.solver.eigen.natural_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">natural_frequency()</span></code></a>. This
+<span class="math notranslate nohighlight">\(\zeta\)</span> is not the <span class="math notranslate nohighlight">\(\zeta\)</span> of the convergence criterion of the non-linear
+analyses.</p>
+<p>The damping matrix is assembled by the user, e.g. Rayleigh damping
+<span class="math notranslate nohighlight">\(\boldsymbol{C} = \alpha \boldsymbol{M} + \beta \boldsymbol{K}\)</span>, or the aerodynamic damping of
+the piston theory, <code class="docutils literal notranslate"><span class="pre">Cuu</span> <span class="pre">=</span> <span class="pre">-mu*CAuu</span></code> with <code class="docutils literal notranslate"><span class="pre">update_CA</span></code> of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a>
+and <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a>, together with the aerodynamic stiffness in <code class="docutils literal notranslate"><span class="pre">Kuu</span> <span class="pre">=</span>
+<span class="pre">KC0uu</span> <span class="pre">-</span> <span class="pre">beta*KA_betauu</span> <span class="pre">-</span> <span class="pre">gamma*KA_gammauu</span></code>, see <code class="docutils literal notranslate"><span class="pre">update_KA_beta</span></code>. A
+flutter analysis then follows the largest <span class="math notranslate nohighlight">\(\mathrm{Re}(\lambda)\)</span> over the
+flow speed: the aerodynamic damping moves the flutter onset beyond the
+coalescence of the frequencies of <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.natural_frequency" title="structfea.solver.eigen.natural_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">natural_frequency()</span></code></a>, see
+<code class="docutils literal notranslate"><span class="pre">tests/test_quad4_piston_theory.py</span></code>. <code class="docutils literal notranslate"><span class="pre">C</span></code> may also contain gyroscopic
+terms; <code class="docutils literal notranslate"><span class="pre">K</span></code>, <code class="docutils literal notranslate"><span class="pre">C</span></code> and <code class="docutils literal notranslate"><span class="pre">M</span></code> may be unsymmetric.</p>
+</section>
+<section id="choice-of-the-analysis">
+<h2>Choice of the analysis<a class="headerlink" href="#choice-of-the-analysis" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Question</p></th>
+<th class="head"><p>Analysis</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>critical load of a conservative load, linear pre-buckling state</p></td>
+<td><p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a>, Eq. <a class="reference internal" href="#equation-ev-buckling">(1)</a></p></td>
+<td><p>preloads in the first matrix, Eq. <a class="reference internal" href="#equation-ev-preload">(2)</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>divergence load under a follower load</p></td>
+<td><p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a> with <span class="math notranslate nohighlight">\(\boldsymbol{K}_G + \boldsymbol{K}_{F_{ref}}\)</span></p></td>
+<td><p>unsymmetric; does not detect flutter</p></td>
+</tr>
+<tr class="row-even"><td><p>frequencies, with or without pre-stress</p></td>
+<td><p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.natural_frequency" title="structfea.solver.eigen.natural_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">natural_frequency()</span></code></a>, Eq. <a class="reference internal" href="#equation-ev-frequency">(4)</a></p></td>
+<td><p>verified to miss no frequency for symmetric matrices</p></td>
+</tr>
+<tr class="row-odd"><td><p>flutter of an undamped non-conservative system</p></td>
+<td><p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.natural_frequency" title="structfea.solver.eigen.natural_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">natural_frequency()</span></code></a> over the load level</p></td>
+<td><p>coalescence of two frequencies</p></td>
+</tr>
+<tr class="row-even"><td><p>damped frequencies, flutter with damping</p></td>
+<td><p><a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.complex_frequency" title="structfea.solver.eigen.complex_frequency"><code class="xref py py-func docutils literal notranslate"><span class="pre">complex_frequency()</span></code></a>, Eq. <a class="reference internal" href="#equation-ev-qep">(5)</a></p></td>
+<td><p>growth rate <span class="math notranslate nohighlight">\(\mathrm{Re}(\lambda)\)</span>; no count of missed eigenvalues</p></td>
+</tr>
+<tr class="row-odd"><td><p>stability along a non-linear path, imperfections</p></td>
+<td><p><a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a> with <a class="reference internal" href="arc_length_methods.html"><span class="doc">Arc-length methods</span></a></p></td>
+<td><p>limit points of the load</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Bolotin, V. V., Nonconservative Problems of the Theory of Elastic
+Stability, Pergamon Press, Oxford, 1963.</p></li>
+<li><p>Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability, 2nd ed.,
+McGraw-Hill, New York, 1961.</p></li>
+<li><p>Ziegler, H., Die Stabilitätskriterien der Elastomechanik,
+Ingenieur-Archiv, 20(1), 49-56, 1952. <a class="reference external" href="https://doi.org/10.1007/BF00536796">https://doi.org/10.1007/BF00536796</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="configuration_dependent_loads.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Load- and configuration-dependent loads</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="eigenvalue_solvers.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Eigenvalue solvers and their verification</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-buckling">Linear buckling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#follower-loads-and-flutter">Follower loads and flutter</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#natural-frequencies">Natural frequencies</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#damped-frequencies">Damped frequencies</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choice-of-the-analysis">Choice of the analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/eigenvalue_analyses.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021-2026, Saullo G. P. Castro.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

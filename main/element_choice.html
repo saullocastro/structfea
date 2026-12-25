@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Choosing an element &#8212; structfea main</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'element_choice';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saullocastro.github.io/structfea/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'main';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Shell properties" href="shell_properties.html" />
+    <link rel="prev" title="Conventions" href="conventions.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">structfea main</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Choosing an element</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="choosing-an-element">
+<h1>Choosing an element<a class="headerlink" href="#choosing-an-element" title="Link to this heading">#</a></h1>
+<p>All the elements have six dofs per node and can be combined in one model,
+e.g. shells stiffened by beams, or beams connected by springs, since they
+share the dofs of the nodes, see <a class="reference internal" href="conventions.html"><span class="doc">Conventions</span></a>.</p>
+<section id="shells">
+<h2>Shells<a class="headerlink" href="#shells" title="Link to this heading">#</a></h2>
+<p>The shell elements are flat, with first-order shear deformation theory
+(FSDT) kinematics, the constitutive matrices of a <a class="reference internal" href="shellprop.html#structfea.shellprop.ShellProp" title="structfea.shellprop.ShellProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShellProp</span></code></a>, see
+<a class="reference internal" href="shell_properties.html"><span class="doc">Shell properties</span></a>, and the von Kármán membrane strains in the
+geometrically non-linear analyses, see <a class="reference internal" href="shell_formulation.html"><span class="doc">Shell elements: kinematics and formulation</span></a>. They
+differ in how they avoid shear locking and spurious modes, in their
+membrane and in their cost; the theory of each one is in
+<a class="reference internal" href="shell_quad4.html"><span class="doc">Quad4: assumed transverse shear strains (MITC4)</span></a>, <a class="reference internal" href="shell_quad4r.html"><span class="doc">Quad4R: one-point integration and hourglass control</span></a>, <a class="reference internal" href="shell_tria3dsg.html"><span class="doc">Tria3DSG: the discrete shear gap triangle</span></a> and
+<a class="reference internal" href="shell_tria3r.html"><span class="doc">Tria3R: discrete shear gap with the Allman membrane</span></a>, and that of the drilling rotation in
+<a class="reference internal" href="shell_drilling.html"><span class="doc">Drilling rotations</span></a>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a></p></td>
+<td><p>4</p></td>
+<td><p>The recommended quadrilateral. Assumed transverse shear strains of
+the MITC4 element against shear locking, two-by-two bending, and
+the drilling enrichment of the in-plane displacement field, see
+<a class="reference internal" href="quad4.html#module-structfea.quad4" title="structfea.quad4"><code class="xref py py-mod docutils literal notranslate"><span class="pre">quad4</span></code></a>; only the six rigid-body modes have zero energy and
+the element passes the membrane and bending patch tests. With
+<code class="docutils literal notranslate"><span class="pre">shear_model</span> <span class="pre">=</span> <span class="pre">0</span></code>, the transverse shear of the elements with
+<span class="math notranslate nohighlight">\(h/\ell &lt; 1\)</span> is integrated with one point, after Hughes et al.
+(1977), whose two zero-energy modes make a strip one element wide
+too flexible in torsion, see the zero-energy modes in
+the Notes of <a class="reference internal" href="quad4.html#module-structfea.quad4" title="structfea.quad4"><code class="xref py py-mod docutils literal notranslate"><span class="pre">quad4</span></code></a>. The geometric stiffness takes the
+slopes of <span class="math notranslate nohighlight">\(w\)</span> at the two-by-two points by default, and at the
+centroid with <code class="docutils literal notranslate"><span class="pre">shear_model</span> <span class="pre">=</span> <span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">centroid_slopes</span> <span class="pre">=</span> <span class="pre">1</span></code>, such
+that the hourglass mode of <span class="math notranslate nohighlight">\(w\)</span> is not a spurious buckling mode with
+either transverse shear, see <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KG" title="structfea.quad4.Quad4.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KG()</span></code></a>; the default
+gives the more accurate buckling loads on coarse meshes, e.g. 4.3 %
+instead of 6.8 % above the exact load of a plate with 5 elements
+per half-wave.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a></p></td>
+<td><p>4</p></td>
+<td><p>One integration point, cheaper than <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> for the
+internal forces and the stiffness matrices; no drilling enrichment,
+see <a class="reference internal" href="quad4r.html#module-structfea.quad4r" title="structfea.quad4r"><code class="xref py py-mod docutils literal notranslate"><span class="pre">quad4r</span></code></a>. The bending and the transverse shear, the
+assumed strains of Dvorkin and Bathe, have the physical
+stabilisation of Belytschko and Leviathan (1994), without parameter,
+which controls the hourglass modes of <span class="math notranslate nohighlight">\(w\)</span>, <span class="math notranslate nohighlight">\(r_x\)</span> and <span class="math notranslate nohighlight">\(r_y\)</span> and
+passes the constant-twist and the thin-plate bending patch tests;
+the hourglass modes of <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span> have the artificial stiffness of
+Brockman (1987), with the membrane moduli of a laminate, and the
+one-element-deep strips of MacNeal and Harder lock in in-plane
+bending. <code class="docutils literal notranslate"><span class="pre">hgfactor_physical</span></code> and <code class="docutils literal notranslate"><span class="pre">hgfactor_membrane</span></code> of
+<a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_KC0" title="structfea.quad4r.Quad4R.update_KC0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_KC0()</span></code></a> multiply the two. Brockman’s artificial
+stiffnesses on the hourglass modes of <span class="math notranslate nohighlight">\(w\)</span>, <span class="math notranslate nohighlight">\(r_x\)</span> and <span class="math notranslate nohighlight">\(r_y\)</span> would
+also stiffen a uniform twist, by up to 78 % of its energy whatever
+the mesh where the element areas are large in the unit of length.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="tria3dsg.html#structfea.tria3dsg.Tria3DSG" title="structfea.tria3dsg.Tria3DSG"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3DSG</span></code></a></p></td>
+<td><p>3</p></td>
+<td><p>Discrete shear gap transverse shear field, free of shear locking
+by construction and without a tuning parameter, see
+<a class="reference internal" href="tria3dsg.html#module-structfea.tria3dsg" title="structfea.tria3dsg"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tria3dsg</span></code></a>. Constant-strain membrane without drilling
+enrichment, stiff in in-plane bending: Cook’s membrane is 54 % too
+stiff with 4x4 cells split in two, against 14 % for
+<a class="reference internal" href="tria3r.html#structfea.tria3r.Tria3R" title="structfea.tria3r.Tria3R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3R</span></code></a>. Same results as <a class="reference internal" href="tria3r.html#structfea.tria3r.Tria3R" title="structfea.tria3r.Tria3R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3R</span></code></a> on flat plates
+in bending, buckling and vibration. Preferable on coarse meshes of
+doubly curved shells, where it is the less stiff of the two
+triangles: 0.45 against 0.29 of the reference on the pinched
+hemisphere with 8x8 cells, the two agreeing from 32x32, see
+<a class="reference internal" href="tria3r.html#module-structfea.tria3r" title="structfea.tria3r"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tria3r</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="tria3r.html#structfea.tria3r.Tria3R" title="structfea.tria3r.Tria3R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3R</span></code></a></p></td>
+<td><p>3</p></td>
+<td><p>The recommended triangle. The same discrete shear gap
+transverse shear field as <a class="reference internal" href="tria3dsg.html#structfea.tria3dsg.Tria3DSG" title="structfea.tria3dsg.Tria3DSG"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3DSG</span></code></a>, <code class="docutils literal notranslate"><span class="pre">shear_model</span> <span class="pre">=</span> <span class="pre">1</span></code>,
+free of shear locking without a tuning parameter, with the membrane
+enriched by the drilling rotations of Allman: identical to
+<a class="reference internal" href="tria3dsg.html#structfea.tria3dsg.Tria3DSG" title="structfea.tria3dsg.Tria3DSG"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3DSG</span></code></a> on flat plates in bending, buckling and
+vibration, better in in-plane bending, on the Scordelis-Lo roof and
+on the twisted beam, stiffer on the coarse meshes of the pinched
+hemisphere, and assembled in half the time, see <a class="reference internal" href="tria3r.html#module-structfea.tria3r" title="structfea.tria3r"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tria3r</span></code></a>.
+<code class="docutils literal notranslate"><span class="pre">shear_model</span> <span class="pre">=</span> <span class="pre">0</span></code> with <code class="docutils literal notranslate"><span class="pre">alpha_shear_locking</span> <span class="pre">=</span> <span class="pre">0.7</span></code> gives the
+centroid-sampled shear, which does not converge on thin plates and shells: -14 % on the deflection of a
+simply supported plate with <span class="math notranslate nohighlight">\(a/h = 1000\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Practical rules:</p>
+<ul class="simple">
+<li><p>Prefer quadrilaterals in bending-dominated regions. A mesh of linear
+triangles is stiffer than the quadrilateral mesh it is split from, and its
+response depends on the direction of the diagonals; where triangles are
+needed, alternating the diagonals reduces this bias. <a class="reference internal" href="tria3r.html#structfea.tria3r.Tria3R" title="structfea.tria3r.Tria3R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3R</span></code></a> is
+the recommended triangle, <a class="reference internal" href="tria3dsg.html#structfea.tria3dsg.Tria3DSG" title="structfea.tria3dsg.Tria3DSG"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3DSG</span></code></a> the alternative for coarse
+meshes of doubly curved shells.</p></li>
+<li><p>The four nodes of a quadrilateral in a curved surface are, in general,
+not coplanar, and the element is flat: keep the warping small, see
+<a class="reference internal" href="#warped-quadrilaterals">Warped quadrilaterals</a> below. The triangles are always flat.</p></li>
+<li><p>The distorted-mesh variants of the benchmarks of MacNeal and Harder
+(1985), <a class="reference external" href="https://doi.org/10.1016/0168-874X(85)90003-4">doi:10.1016/0168-874X(85)90003-4</a>, show how much
+distortion an element tolerates.</p></li>
+<li><p>The drilling rotation <span class="math notranslate nohighlight">\(r_z\)</span> of all the shells has, by default, a
+physics-based stiffness, <code class="docutils literal notranslate"><span class="pre">drilling_model</span> <span class="pre">=</span> <span class="pre">0</span></code>, without user parameter.
+<code class="docutils literal notranslate"><span class="pre">drilling_model</span> <span class="pre">=</span> <span class="pre">1</span></code> selects the fictitious penalty of Nastran,
+controlled by <code class="docutils literal notranslate"><span class="pre">K6ROT</span></code>.</p></li>
+<li><p>The aerodynamic matrices of the piston theory, <code class="docutils literal notranslate"><span class="pre">update_KA_beta</span></code>,
+<code class="docutils literal notranslate"><span class="pre">update_KA_gamma</span></code> and <code class="docutils literal notranslate"><span class="pre">update_CA</span></code>, exist for <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> and
+<a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> only.</p></li>
+<li><p>For large rotations, every element can be added to a
+<a class="reference internal" href="corotational.html#structfea.corotational.CorotationalModel" title="structfea.corotational.CorotationalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalModel</span></code></a>, see <a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a>.</p></li>
+</ul>
+</section>
+<section id="warped-quadrilaterals">
+<h2>Warped quadrilaterals<a class="headerlink" href="#warped-quadrilaterals" title="Link to this heading">#</a></h2>
+<p>The matrices of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> and <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> are those of the
+projected facet: the flat element in the mean plane of the four nodes,
+the plane of the element coordinates, parallel to both diagonals. The
+nodes of a warped element are at the offsets <span class="math notranslate nohighlight">\(\tilde{z}_1 = \tilde{z}_3 =
+-\tilde{z}_2 = -\tilde{z}_4\)</span> from the mean plane, and the warping ratio
+<span class="math notranslate nohighlight">\(d_w/\ell = \max_a|\tilde{z}_a|/\sqrt{A}\)</span>, with <span class="math notranslate nohighlight">\(A\)</span> the area of the
+projected facet, measures it; it is the attribute <code class="docutils literal notranslate"><span class="pre">warp_ratio</span></code> of
+<a class="reference internal" href="corotational.html#structfea.corotational.CorotationalShell" title="structfea.corotational.CorotationalShell"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalShell</span></code></a>. A rigid rotation of the warped nodes about an
+in-plane axis moves the nodes of the facet in an alternating in-plane
+pattern, which strains it, and the facet alone is too stiff in warped
+meshes.</p>
+<p>The attribute <code class="docutils literal notranslate"><span class="pre">warp_offsets</span></code> of both elements,
+<code class="docutils literal notranslate"><span class="pre">1</span></code> by default, links the facet to the nodes by rigid offsets along its
+normal, <span class="math notranslate nohighlight">\(u^f_a = u_a - \tilde{z}_a r_{y,a}\)</span> and <span class="math notranslate nohighlight">\(v^f_a = v_a + \tilde{z}_a
+r_{x,a}\)</span> in element coordinates, <span class="math notranslate nohighlight">\(\boldsymbol{u}^f = \boldsymbol{J}
+\boldsymbol{u}_e\)</span>: <code class="docutils literal notranslate"><span class="pre">KC0</span></code>, <code class="docutils literal notranslate"><span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">KG</span></code>, <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> and the internal
+forces become <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K} \boldsymbol{J}\)</span> and
+<span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{f}\)</span> of the facet evaluated at
+<span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span>, the geometric stiffness adds the
+eccentricity term <span class="math notranslate nohighlight">\(\boldsymbol{K}_E\)</span> of the offsets on the rotations of
+each node, which <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> subtracts, <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> being <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top
+\boldsymbol{K}^f \boldsymbol{J} - \boldsymbol{K}_E\)</span> with
+<span class="math notranslate nohighlight">\(\boldsymbol{K}^f\)</span> the <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> of the facet, so that <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span>
+<span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> remains the exact Jacobian of the von Kármán internal forces,
+and <code class="docutils literal notranslate"><span class="pre">KC0</span></code> annihilates the six rigid motions of the warped nodes, see the
+Notes of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a>, <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KG" title="structfea.quad4.Quad4.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KG()</span></code></a> and
+<a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KCNL" title="structfea.quad4.Quad4.update_KCNL"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KCNL()</span></code></a>. Flat elements
+give the same results, bit for bit, with <code class="docutils literal notranslate"><span class="pre">warp_offsets</span></code> <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">0</span></code> uses the facet alone. The correction is derived in
+structfea; MacNeal (1978), p. 180, and Cook (1994), p. 552, correct warped
+quadrilaterals differently, balancing the moment of the offset membrane
+forces with normal nodal forces, and Belytschko, Wong and Chiang (1992),
+Section 3.3, with warping terms in the curvatures.</p>
+<p>The twisted beam of MacNeal and Harder (1985), Fig. 6, with 12x2 elements
+and a warping ratio of 0.024, gives these tip displacements in plane and
+out of plane, normalised by those of their Table 3:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">1</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">0</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a></p></td>
+<td><p>0.996, 0.997</p></td>
+<td><p>0.25, 0.33</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a></p></td>
+<td><p>0.991, 0.930</p></td>
+<td><p>0.24, 0.32</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The remaining error of <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> is that of its in-plane bending
+with one element across the width. With 6x1 <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> elements,
+warping ratio 0.049, the tip displacements are within 1 % of those of a
+96x16 mesh, and more than 70 % too small without the offsets. On the same
+beam, the offsets
+also bring the linear buckling load under an axial tip load and the first
+natural frequency of coarse meshes to those of fine meshes, see
+<a class="reference internal" href="eigenvalue_analyses.html"><span class="doc">Linear buckling and natural frequencies</span></a>. <code class="docutils literal notranslate"><span class="pre">tests/test_quad_warp_offsets.py</span></code> checks the
+correction and the twisted beam.</p>
+<p>Practical rules for warped quadrilaterals:</p>
+<ul class="simple">
+<li><p>Keep the default <code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">1</span></code>; with <code class="docutils literal notranslate"><span class="pre">0</span></code> the facet alone is too
+stiff in warped meshes. The offsets were measured up to the warping ratio of
+0.049 above, and <a class="reference internal" href="corotational.html#structfea.corotational.CorotationalShell" title="structfea.corotational.CorotationalShell"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalShell</span></code></a> warns above 0.07, the
+ratio up to which its exact offsets were verified: beyond it, refine the
+mesh or use triangles.</p></li>
+<li><p><a class="reference internal" href="quad4.html#structfea.quad4.Quad4Probe.update_BL" title="structfea.quad4.Quad4Probe.update_BL"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4Probe.update_BL()</span></code></a> takes the <code class="docutils literal notranslate"><span class="pre">warp_offsets</span></code> of the element,
+such that the strains recovered with <code class="docutils literal notranslate"><span class="pre">ue</span></code> are those of the facet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">update_KG</span></code> and <code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code> of <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> take the
+<code class="docutils literal notranslate"><span class="pre">hgfactor_*</span></code> arguments for the nodal forces of the eccentricity term
+of a warped element: pass them the values of <code class="docutils literal notranslate"><span class="pre">update_KC0</span></code>, and the
+same values to both for the exact tangent stiffness matrix of the von
+Kármán internal forces.</p></li>
+<li><p>The lumped mass matrix of a warped element, <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top
+\boldsymbol{M} \boldsymbol{J}\)</span>, couples the translations <span class="math notranslate nohighlight">\(u\)</span>, <span class="math notranslate nohighlight">\(v\)</span> with
+the rotations <span class="math notranslate nohighlight">\(r_y\)</span>, <span class="math notranslate nohighlight">\(r_x\)</span> of the same node, and remains block-diagonal
+per node.</p></li>
+</ul>
+</section>
+<section id="beams-truss-and-spring">
+<h2>Beams, truss and spring<a class="headerlink" href="#beams-truss-and-spring" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Element</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a></p></td>
+<td><p>The recommended beam. Timoshenko kinematics with the consistent
+shape functions of Luo (2008), which solve the static equilibrium
+equations of the beam with an uncoupled section, such that one
+element gives the exact tip deflection of a cantilever with shear
+deformation, and the nodal displacements of a frame under nodal
+loads, see <code class="docutils literal notranslate"><span class="pre">tests/test_beamc_frame.py</span></code>. With couplings in the sectional
+stiffness matrix other than extension-twist, e.g. an axis off the
+centroid or the bending-shear couplings of a composite section, its
+shape functions are derived from the same equations with the full
+matrix, evaluated numerically for each element, and one element
+remains exact under nodal loads, see the Notes of
+<a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a>. Its von Kármán axial
+strain takes the element mean of <span class="math notranslate nohighlight">\((v_{,x}^2 + w_{,x}^2)/2\)</span>, after
+Crisfield (1991), Section 7.1.3, which removes its membrane
+locking: the lower limit load of the arch of Fung and Kaplan (1952)
+with 40 elements is within 0.38 % of theirs, against 5.8 % with
+the pointwise strain, see the Notes of <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> and
+<code class="docutils literal notranslate"><span class="pre">tests/test_solver_arc_length_fung_kaplan.py</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="beamlr.html#structfea.beamlr.BeamLR" title="structfea.beamlr.BeamLR"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamLR</span></code></a></p></td>
+<td><p>Timoshenko kinematics with linear interpolation and reduced
+integration; it converges to the same solutions with mesh
+refinement, quadratically, and needs many more elements, see
+<code class="docutils literal notranslate"><span class="pre">tests/test_timoshenko_beam_literature.py</span></code>. Its buckling load includes the reduction due to shear deformation,
+see <code class="docutils literal notranslate"><span class="pre">tests/test_beam_linear_buckling_3D_column.py</span></code>, and its constant slopes leave
+it free of membrane locking in the geometrically non-linear
+cantilever under an end moment, as <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> with its
+averaged axial strain, see <code class="docutils literal notranslate"><span class="pre">tests/test_nonlinear_benchmarks_sze2004.py</span></code>. Its
+interpolation does not depend on the sectional stiffness matrix,
+and it converges as fast with strong bending-shear couplings, e.g.
+of composite box beams, as without them, while <a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> is
+exact with one element under nodal loads, see
+<a class="reference internal" href="cross_sectional_analysis.html"><span class="doc">Cross-sectional analysis of beams</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="truss.html#structfea.truss.Truss" title="structfea.truss.Truss"><code class="xref py py-class docutils literal notranslate"><span class="pre">Truss</span></code></a></p></td>
+<td><p>Axial and torsional stiffness only, linear analyses and mass matrix,
+without geometric stiffness matrix, hence no linear buckling.
+<a class="reference internal" href="beamc.html#structfea.beamc.BeamC" title="structfea.beamc.BeamC"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamC</span></code></a> is recommended instead, because of its better
+physical representation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="spring.html#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a></p></td>
+<td><p>Six constant stiffnesses, <code class="docutils literal notranslate"><span class="pre">kxe,</span> <span class="pre">kye,</span> <span class="pre">kze,</span> <span class="pre">krxe,</span> <span class="pre">krye,</span> <span class="pre">krze</span></code>,
+between the same dofs of two nodes, in the element coordinate
+system, e.g. for elastic supports and connections; no mass and no
+geometric stiffness matrix.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The cross section of the beams and of the truss is given by a
+<a class="reference internal" href="beamprop.html#structfea.beamprop.BeamProp" title="structfea.beamprop.BeamProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamProp</span></code></a>, whose integrals are taken in the element coordinate
+system, see <a class="reference internal" href="beam_properties.html"><span class="doc">Beam properties</span></a>. Its orientation is defined by the
+vector <code class="docutils literal notranslate"><span class="pre">vxyi,</span> <span class="pre">vxyj,</span> <span class="pre">vxyk</span></code> of <code class="docutils literal notranslate"><span class="pre">update_rotation_matrix</span></code>, see
+<a class="reference internal" href="conventions.html"><span class="doc">Conventions</span></a>. The beams have a transverse shear modulus for each
+plane of bending, <code class="docutils literal notranslate"><span class="pre">G12</span></code> for the element <span class="math notranslate nohighlight">\(xy\)</span> plane and <code class="docutils literal notranslate"><span class="pre">G13</span></code> for the
+<span class="math notranslate nohighlight">\(xz\)</span> plane, and the beams and the truss take the torsional stiffness
+<code class="docutils literal notranslate"><span class="pre">GJ</span></code>; the three follow <code class="docutils literal notranslate"><span class="pre">G</span></code> unless they are set. The beams read the
+stiffness through the <span class="math notranslate nohighlight">\(6 \times 6\)</span> sectional stiffness matrix <code class="docutils literal notranslate"><span class="pre">C</span></code> of
+<a class="reference internal" href="beamprop.html#structfea.beamprop.BeamProp" title="structfea.beamprop.BeamProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamProp</span></code></a>, built from these attributes unless it is set, e.g. by
+<a class="reference internal" href="vabs.html#structfea.vabs.beamprop_from_vabs" title="structfea.vabs.beamprop_from_vabs"><code class="xref py py-func docutils literal notranslate"><span class="pre">beamprop_from_vabs()</span></code></a> with the 21 entries of a composite section;
+the truss reads only its entries <span class="math notranslate nohighlight">\(E A\)</span> and <span class="math notranslate nohighlight">\(G J\)</span>.</p>
+</section>
+<section id="methods-of-each-element">
+<h2>Methods of each element<a class="headerlink" href="#methods-of-each-element" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Quad4, Quad4R</p></th>
+<th class="head"><p>Tria3DSG, Tria3R</p></th>
+<th class="head"><p>BeamC, BeamLR</p></th>
+<th class="head"><p>Truss</p></th>
+<th class="head"><p>Spring</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">update_KC0</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">update_fint</span></code>, <code class="docutils literal notranslate"><span class="pre">nonlinear=1</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>linear only</p></td>
+<td><p>linear only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">update_KG</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">update_KG_given_stress</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">update_M</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">update_KA_beta</span></code>, <code class="docutils literal notranslate"><span class="pre">update_KA_gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">update_CA</span></code></p></td>
+<td><p>yes</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The arguments of each method are documented in the API pages of the
+elements, <a class="reference internal" href="fe_overview.html"><span class="doc">Finite elements</span></a>.</p>
+</section>
+<section id="mass-matrices">
+<h2>Mass matrices<a class="headerlink" href="#mass-matrices" title="Link to this heading">#</a></h2>
+<p>The argument <code class="docutils literal notranslate"><span class="pre">mtype</span></code> of <code class="docutils literal notranslate"><span class="pre">update_M</span></code> selects how the kinetic energy of
+the element is integrated, with the same values for every element:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">mtype</span></code></p></th>
+<th class="head"><p>Mass matrix</p></th>
+<th class="head"><p>Elements</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>consistent</p></td>
+<td><p>Quad4, Quad4R, Tria3R, Tria3DSG, BeamC, BeamLR, Truss</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>lumped</p></td>
+<td><p>Quad4, Quad4R, Tria3R, Tria3DSG, BeamC, BeamLR, Truss</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>reduced integration, one point</p></td>
+<td><p>Quad4, Quad4R, Tria3R</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Any other value, and <code class="docutils literal notranslate"><span class="pre">2</span></code> for an element without a reduced-integration
+mass matrix, raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. Each matrix is the integral over
+the element of the inertia of the section between the interpolated
+velocities: for the shells, the integrals <code class="docutils literal notranslate"><span class="pre">intrho</span></code>, <code class="docutils literal notranslate"><span class="pre">intrhoz</span></code> and
+<code class="docutils literal notranslate"><span class="pre">intrhoz2</span></code> of the <a class="reference internal" href="shellprop.html#structfea.shellprop.ShellProp" title="structfea.shellprop.ShellProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShellProp</span></code></a>, which include the offset; for the
+beams, the integrals of the <a class="reference internal" href="beamprop.html#structfea.beamprop.BeamProp" title="structfea.beamprop.BeamProp"><code class="xref py py-class docutils literal notranslate"><span class="pre">BeamProp</span></code></a>. The consistent matrices
+integrate it exactly, and the lumped matrices with the points at the
+nodes, such that they couple no different nodes. A lumped shell matrix is
+block-diagonal per node, diagonal only when <code class="docutils literal notranslate"><span class="pre">intrhoz</span></code> is zero, and keeps
+the centre of mass of the element at the offset; the mass, first moment
+and rotary inertia of each scheme are derived in <a class="reference internal" href="shell_mass.html"><span class="doc">Mass matrices of the shells</span></a>, and a
+warped quadrilateral adds the coupling of its rigid offsets, see <a class="reference internal" href="#warped-quadrilaterals">Warped
+quadrilaterals</a>. The lumped beam matrices are diagonal, without
+the first moments <code class="docutils literal notranslate"><span class="pre">intrhoy</span></code>, <code class="docutils literal notranslate"><span class="pre">intrhoz</span></code> and the product <code class="docutils literal notranslate"><span class="pre">intrhoyz</span></code> of
+the section, see <a class="reference internal" href="beamc.html#structfea.beamc.BeamC.update_M" title="structfea.beamc.BeamC.update_M"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BeamC.update_M()</span></code></a>.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Belytschko, T., Wong, B. L. and Chiang, H.-Y., Advances in one-point
+quadrature shell elements, Computer Methods in Applied Mechanics and
+Engineering, 96(1), 93-107, 1992.
+<a class="reference external" href="https://doi.org/10.1016/0045-7825(92)90100-X">https://doi.org/10.1016/0045-7825(92)90100-X</a></p></li>
+<li><p>Cook, R. D., Four-node ‘flat’ shell element: drilling degrees of
+freedom, membrane-bending coupling, warped geometry, and behavior,
+Computers &amp; Structures, 50(4), 549-555, 1994.
+<a class="reference external" href="https://doi.org/10.1016/0045-7949(94)90025-6">https://doi.org/10.1016/0045-7949(94)90025-6</a></p></li>
+<li><p>Crisfield, M. A., Non-linear Finite Element Analysis of Solids and
+Structures, Volume 1: Essentials, John Wiley &amp; Sons, Chichester, 1991.</p></li>
+<li><p>Fung, Y. C. and Kaplan, A., Buckling of low arches or curved beams of
+small curvature, NACA Technical Note 2840, National Advisory Committee
+for Aeronautics, Washington, 1952.
+<a class="reference external" href="https://ntrs.nasa.gov/citations/19930083579">https://ntrs.nasa.gov/citations/19930083579</a></p></li>
+<li><p>MacNeal, R. H., A simple quadrilateral shell element, Computers &amp;
+Structures, 8(2), 175-183, 1978.
+<a class="reference external" href="https://doi.org/10.1016/0045-7949(78)90020-2">https://doi.org/10.1016/0045-7949(78)90020-2</a></p></li>
+<li><p>MacNeal, R. H. and Harder, R. L., A proposed standard set of problems to
+test finite element accuracy, Finite Elements in Analysis and Design,
+1(1), 3-20, 1985. <a class="reference external" href="https://doi.org/10.1016/0168-874X(85)90003-4">https://doi.org/10.1016/0168-874X(85)90003-4</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="conventions.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Conventions</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="shell_properties.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Shell properties</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shells">Shells</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warped-quadrilaterals">Warped quadrilaterals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#beams-truss-and-spring">Beams, truss and spring</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#methods-of-each-element">Methods of each element</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mass-matrices">Mass matrices</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/element_choice.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021-2026, Saullo G. P. Castro.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

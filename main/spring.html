@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Spring - 3D spring element with constant stiffnesses (structfea.spring) &#8212; structfea main</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'spring';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saullocastro.github.io/structfea/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'main';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Truss - Linear truss 3D element with analytical integration (structfea.truss)" href="truss.html" />
+    <link rel="prev" title="BeamLR - Linear Timoshenko 3D beam element with reduced integration (structfea.beamlr)" href="beamlr.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">structfea main</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview.html">
+    Overview and workflow
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="documentation_levels.html">
+    How the documentation is organised
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="conventions.html">
+    Conventions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="element_choice.html">
+    Choosing an element
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_properties.html">
+    Shell properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_formulation.html">
+    Shell elements: kinematics and formulation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4.html">
+    Quad4: assumed transverse shear strains (MITC4)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_quad4r.html">
+    Quad4R: one-point integration and hourglass control
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3dsg.html">
+    Tria3DSG: the discrete shear gap triangle
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_tria3r.html">
+    Tria3R: discrete shear gap with the Allman membrane
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_drilling.html">
+    Drilling rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="shell_mass.html">
+    Mass matrices of the shells
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_theory.html">
+    Beam theory and the beam elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="beam_properties.html">
+    Beam properties
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="truss_spring.html">
+    Truss and spring elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="corotational_formulation.html">
+    Co-rotational formulation for large rotations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="cross_sectional_analysis.html">
+    Cross-sectional analysis of beams
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="boundary_conditions.html">
+    Boundary conditions and prescribed displacements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="linear_analyses.html">
+    Linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="inertia_relief.html">
+    Inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="nonlinear_analyses.html">
+    Non-linear static analyses
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="newton_raphson_method.html">
+    The Newton-Raphson method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="arc_length_methods.html">
+    Arc-length methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="convergence_criteria.html">
+    Convergence criteria
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="configuration_dependent_loads.html">
+    Load- and configuration-dependent loads
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_analyses.html">
+    Linear buckling and natural frequencies
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="eigenvalue_solvers.html">
+    Eigenvalue solvers and their verification
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_static.html">
+    Linear static analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_beam_frame.html">
+    Linear static analysis of beams and frames
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_plate.html">
+    Linear buckling analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
+    Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
+    Linear buckling analysis of a cylinder under torsion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_plate.html">
+    Natural frequency analysis of a plate
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_natural_frequency_cylinder.html">
+    Natural frequency analysis of a cylinder
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_nonlinear_static.html">
+    Non-linear static analysis with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-GA.html">
+    Tutorial: Ply tailoring using GA for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-lightweight-smeared-deflection-SLSQP.html">
+    Tutorial: Ply tailoring using SLSQP for a simply-supported plate under normal load
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-opt-topology.html">
+    Tutorial: topology optimisation using structfea
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-timoshenko-beam-benchmarks.html">
+    Tutorial: Timoshenko beam benchmarks with BeamC and BeamLR
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-shell-lumped-mass.html">
+    Tutorial: lumped mass matrices of the shells with an offset
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-macneal-harder.html">
+    Benchmark: MacNeal-Harder standard problems for the shell elements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-bench-shell-obstacle-course.html">
+    Benchmark: shell obstacle course
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nonlinear-benchmarks.html">
+    Tutorial: geometrically non-linear benchmarks with structfea.solver
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-corotational-large-rotations.html">
+    Tutorial: large rotations with the co-rotational kinematics
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-cantilever.html">
+    Tutorial: prescribed displacement at the tip of a cantilever
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-prescribed-displacement-dome-riks.html">
+    Tutorial: shells pressed down by a prescribed displacement, Riks’ method
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-nafems-cap-axisymmetric.html">
+    Tutorial: NAFEMS spherical cap restricted to axisymmetric deformations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief.html">
+    Tutorial: static analysis with inertia relief
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/tut-inertia-relief-aircraft-ha144a.html">
+    Tutorial: inertia relief of a stick aircraft model, MSC Nastran example HA144A
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation and building
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="repository_structure.html">
+    Repository structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="fe_overview.html">Finite elements</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="quad4.html">Quad4 - Quadrilateral element with mixed integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.quad4</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="quad4r.html">Quad4R - Quadrilateral element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.quad4r</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="tria3dsg.html">Tria3DSG - Triangular element with discrete shear gap (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.tria3dsg</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="tria3r.html">Tria3R - Triangular element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.tria3r</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="beamc.html">BeamC - Consistent Timoshenko 3D beam element (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamc</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="beamlr.html">BeamLR - Linear Timoshenko 3D beam element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamlr</span></code>)</a></li>
+
+
+
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Spring - 3D spring element with constant stiffnesses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.spring</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="truss.html">Truss - Linear truss 3D element with analytical integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.truss</span></code>)</a></li>
+
+
+
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="properties.html">Properties</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="shellprop.html">Shell property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.shellprop</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="shellprop_utils.html">Shell property utils module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.shellprop_utils</span></code>)</a></li>
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="beamprop.html">Beam property module (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamprop</span></code>)</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="vabs.html">Variational asymptotic sectional analysis (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.vabs</span></code>)</a></li>
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="corotational.html">Co-rotational kinematics, EICR (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.corotational</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver_static.html">Linear static solution (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.static</span></code>)</a></li>
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_inertia_relief.html">Static analysis with inertia relief (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.inertia_relief</span></code>)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="solver_analysis.html">Static analyses of a model given by callables (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.analysis</span></code>)</a></li>
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_convergence.html">Convergence criteria of the non-linear solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.convergence</span></code>)</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_newton_raphson.html">Newton-Raphson solver (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.newton_raphson</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_arc_length.html">Arc-length solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.arc_length</span></code>)</a></li>
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_callbacks.html">Calls to the callables of the non-linear solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.callbacks</span></code>)</a></li>
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_eigen.html">Eigenvalue analyses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.eigen</span></code>)</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_arpackutils.html">Utilities for ARPACK, against the Intel MKL bug of <code class="docutils literal notranslate"><span class="pre">dsteqr</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.arpackutils</span></code>)</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_sparseutils.html">Utilities for sparse matrices (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.sparseutils</span></code>)</a></li>
+
+
+
+<li class="toctree-l1"><a class="reference internal" href="solver_logger.html">Log messages of the solvers (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.solver.logger</span></code>)</a></li>
+
+
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="api.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="fe_overview.html" class="nav-link">Finite elements</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Spring - 3D spring element with constant stiffnesses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.spring</span></code>)</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="spring-3d-spring-element-with-constant-stiffnesses-structfea-spring">
+<span id="module-structfea.spring"></span><h1>Spring - 3D spring element with constant stiffnesses (<a class="reference internal" href="#module-structfea.spring" title="structfea.spring"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.spring</span></code></a>)<a class="headerlink" href="#spring-3d-spring-element-with-constant-stiffnesses-structfea-spring" title="Link to this heading">#</a></h1>
+<p>Defines the two-node element <a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>, with six degrees-of-freedom
+per node and a constant stiffness for each of them, its probe
+<a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> and <a class="reference internal" href="#structfea.spring.SpringData" title="structfea.spring.SpringData"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringData</span></code></a>, which gives the number of
+sparse entries per element of each structural matrix.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="structfea.spring.Spring">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">structfea.spring.</span></span><span class="sig-name descname"><span class="pre">Spring</span></span><a class="headerlink" href="#structfea.spring.Spring" title="Link to this definition">#</a></dt>
+<dd><p>Spring 3D beam element with constant stiffnesses</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default behaviour assumes that the local coordinate system is
+aligned with the global coordinate system</p>
+</div>
+<p>The constructor stores <code class="docutils literal notranslate"><span class="pre">p</span></code> in <code class="docutils literal notranslate"><span class="pre">probe</span></code>, sets <code class="docutils literal notranslate"><span class="pre">eid</span></code>, <code class="docutils literal notranslate"><span class="pre">n1</span></code>, <code class="docutils literal notranslate"><span class="pre">n2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">c1</span></code> and <code class="docutils literal notranslate"><span class="pre">c2</span></code> to <code class="docutils literal notranslate"><span class="pre">-1</span></code>, sets the <code class="docutils literal notranslate"><span class="pre">init_k_*</span></code> positions, the
+stiffnesses and <code class="docutils literal notranslate"><span class="pre">vxyi</span></code>, <code class="docutils literal notranslate"><span class="pre">vxyj</span></code>, <code class="docutils literal notranslate"><span class="pre">vxyk</span></code> to <code class="docutils literal notranslate"><span class="pre">0</span></code>, and sets the
+rotation matrix to the identity. <a class="reference internal" href="#structfea.spring.Spring.update_KC0" title="structfea.spring.Spring.update_KC0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KC0()</span></code></a> and
+<a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_finte()</span></code></a> read the stiffnesses and the rotation matrix;
+<a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_finte()</span></code></a> also reads <code class="docutils literal notranslate"><span class="pre">probe.ue</span></code>, updated by
+<a class="reference internal" href="#structfea.spring.Spring.update_probe_ue" title="structfea.spring.Spring.update_probe_ue"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_ue()</span></code></a>. The element has no length, and the nodal
+coordinates are not used.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>p</strong><span class="classifier"><a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> object</span></dt><dd><p>Probe of the element, stored in <code class="docutils literal notranslate"><span class="pre">probe</span></code>. It can be shared with
+other elements.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><dl>
+<dt><strong>eid,</strong><span class="classifier">int</span></dt><dd><p>Element identification number.</p>
+</dd>
+<dt><strong>kxe, kye, kze: double</strong></dt><dd><p>Translational stiffnesses in the element coordinate system, force per
+unit length.</p>
+</dd>
+<dt><strong>krxe, krye, krze</strong><span class="classifier">double</span></dt><dd><p>Rotational stiffnesses in the element coordinate system, moment per
+unit rotation.</p>
+</dd>
+<dt><strong>r11, r12, r13, r21, r22, r23, r31, r32, r33</strong><span class="classifier">double</span></dt><dd><p>Entries <span class="math notranslate nohighlight">\(T_{ij}\)</span> of the transformation matrix <span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3}\)</span> from
+element to global coordinates, whose columns are the element axes. By
+default it assumes that the element is aligned with the global
+coordinate system. Dimensionless.</p>
+</dd>
+<dt><strong>vxyi, vxyj, vxyk</strong><span class="classifier">double</span></dt><dd><p>Components of a vector on the <span class="math notranslate nohighlight">\(XY\)</span> plane of the element coordinate
+system, defined using global coordinates. Only the direction of the
+vector is used.</p>
+</dd>
+<dt><strong>c1, c2</strong><span class="classifier">int</span></dt><dd><p>Position of each node in the global stiffness matrix, i.e. of the
+first of its <code class="docutils literal notranslate"><span class="pre">6</span></code> degrees-of-freedom.</p>
+</dd>
+<dt><strong>n1, n2</strong><span class="classifier">int</span></dt><dd><p>Node identification number.</p>
+</dd>
+<dt><strong>init_k_KC0, init_k_KG, init_k_M</strong><span class="classifier">int</span></dt><dd><p>Position in the arrays storing the sparse data for the structural
+matrices, where the entries of this element start, see
+<a class="reference internal" href="#structfea.spring.SpringData" title="structfea.spring.SpringData"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringData</span></code></a> for their number.</p>
+</dd>
+<dt><a class="reference internal" href="#structfea.spring.Spring.probe" title="structfea.spring.Spring.probe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">probe</span></code></a><span class="classifier"><a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> object</span></dt><dd><p>probe: structfea.spring.SpringProbe</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Methods</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#structfea.spring.Spring.update_KC0" title="structfea.spring.Spring.update_KC0"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_KC0</span></code></a>(self, long[, long[, double[, ...)</p></td>
+<td><p>Update sparse vectors for linear constitutive stiffness matrix KC0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#structfea.spring.Spring.update_fint" title="structfea.spring.Spring.update_fint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_fint</span></code></a>(self, double[)</p></td>
+<td><p>Update the internal force vector</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_probe_finte</span></code></a>(self)</p></td>
+<td><p>Update the internal force vector of the probe</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#structfea.spring.Spring.update_probe_ue" title="structfea.spring.Spring.update_probe_ue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_probe_ue</span></code></a>(self, double[)</p></td>
+<td><p>Update the local displacement vector of the probe of the element</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#structfea.spring.Spring.update_rotation_matrix" title="structfea.spring.Spring.update_rotation_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_rotation_matrix</span></code></a>(self, double xi, ...)</p></td>
+<td><p>Update the rotation matrix of the element</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Notes</p>
+<p>The strain energy of the element is</p>
+<div class="math notranslate nohighlight">
+\[U = \frac{1}{2} \sum_{i=1}^{6} k_i \left( {u_e}_{i+6} - {u_e}_{i}
+    \right)^2\]</div>
+<p>where <span class="math notranslate nohighlight">\(k_1, ..., k_6\)</span> are <code class="docutils literal notranslate"><span class="pre">kxe</span></code>, <code class="docutils literal notranslate"><span class="pre">kye</span></code>, <code class="docutils literal notranslate"><span class="pre">kze</span></code>, <code class="docutils literal notranslate"><span class="pre">krxe</span></code>, <code class="docutils literal notranslate"><span class="pre">krye</span></code>
+and <code class="docutils literal notranslate"><span class="pre">krze</span></code>, and <code class="docutils literal notranslate"><span class="pre">ue</span></code> are the displacements in the element coordinate
+system, in the order of <a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a>. Each stiffness connects
+only the same degree-of-freedom of the two nodes, without coupling
+between translations and rotations, such that the internal forces are
+<code class="docutils literal notranslate"><span class="pre">finte</span> <span class="pre">=</span> <span class="pre">[K_e]</span> <span class="pre">ue</span></code> with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{K}_e = \begin{bmatrix} [k] &amp; -[k] \\ -[k] &amp; [k] \end{bmatrix},
+\qquad [k] = \mathrm{diag}(k_1, ..., k_6)\end{split}\]</div>
+<p>transformed to global coordinates with the transformation matrix of the
+element, <span class="math notranslate nohighlight">\(\boldsymbol{K} = \boldsymbol{T} \boldsymbol{K}_e \boldsymbol{T}^\top\)</span>, where <span class="math notranslate nohighlight">\(\boldsymbol{T}\)</span> is block diagonal with four
+copies of the matrix <span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3}\)</span> of the entries <span class="math notranslate nohighlight">\(T_{ij}\)</span> stored in
+<code class="docutils literal notranslate"><span class="pre">r11,</span> <span class="pre">...,</span> <span class="pre">r33</span></code>, whose columns are the element axes.</p>
+<p>A rigid translation and equal rotations of the two nodes give no
+internal forces. Since the nodal coordinates are not used, a rigid
+rotation <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> of two nodes at different positions <span class="math notranslate nohighlight">\(\boldsymbol{p}_1\)</span>
+and <span class="math notranslate nohighlight">\(\boldsymbol{p}_2\)</span> gives the relative translation <span class="math notranslate nohighlight">\(\boldsymbol{\theta} \times
+(\boldsymbol{p}_2 - \boldsymbol{p}_1)\)</span>, normal to the line of the nodes, which loads
+the translational stiffnesses in that direction: with the element <span class="math notranslate nohighlight">\(x\)</span>
+axis along the line of the nodes, <code class="docutils literal notranslate"><span class="pre">kye</span></code> and <code class="docutils literal notranslate"><span class="pre">kze</span></code>. These
+properties are verified in <code class="docutils literal notranslate"><span class="pre">tests/test_spring.py</span></code>.</p>
+<p class="rubric">Examples</p>
+<p>Linear stiffness matrix of an axial spring between two nodes:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">coo_matrix</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">structfea</span><span class="w"> </span><span class="kn">import</span> <span class="n">Spring</span><span class="p">,</span> <span class="n">SpringData</span><span class="p">,</span> <span class="n">SpringProbe</span><span class="p">,</span> <span class="n">DOF</span><span class="p">,</span> <span class="n">INT</span><span class="p">,</span> <span class="n">DOUBLE</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span><span class="p">,</span> <span class="n">probe</span> <span class="o">=</span> <span class="n">SpringData</span><span class="p">(),</span> <span class="n">SpringProbe</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span> <span class="o">=</span> <span class="n">Spring</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span><span class="o">.</span><span class="n">c1</span><span class="p">,</span> <span class="n">spring</span><span class="o">.</span><span class="n">c2</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">DOF</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span><span class="o">.</span><span class="n">kxe</span> <span class="o">=</span> <span class="mf">1e6</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span><span class="o">.</span><span class="n">update_rotation_matrix</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">KC0r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">KC0_SPARSE_SIZE</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">INT</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">KC0c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">KC0_SPARSE_SIZE</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">INT</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">KC0v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">KC0_SPARSE_SIZE</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">DOUBLE</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spring</span><span class="o">.</span><span class="n">update_KC0</span><span class="p">(</span><span class="n">KC0r</span><span class="p">,</span> <span class="n">KC0c</span><span class="p">,</span> <span class="n">KC0v</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">KC0</span> <span class="o">=</span> <span class="n">coo_matrix</span><span class="p">((</span><span class="n">KC0v</span><span class="p">,</span> <span class="p">(</span><span class="n">KC0r</span><span class="p">,</span> <span class="n">KC0c</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">DOF</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">DOF</span><span class="p">))</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">KC0</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">KC0</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="go">(1000000.0, -1000000.0)</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.c1">
+<span class="sig-name descname"><span class="pre">c1</span></span><a class="headerlink" href="#structfea.spring.Spring.c1" title="Link to this definition">#</a></dt>
+<dd><p>c1: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.c2">
+<span class="sig-name descname"><span class="pre">c2</span></span><a class="headerlink" href="#structfea.spring.Spring.c2" title="Link to this definition">#</a></dt>
+<dd><p>c2: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.eid">
+<span class="sig-name descname"><span class="pre">eid</span></span><a class="headerlink" href="#structfea.spring.Spring.eid" title="Link to this definition">#</a></dt>
+<dd><p>eid: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.init_k_KC0">
+<span class="sig-name descname"><span class="pre">init_k_KC0</span></span><a class="headerlink" href="#structfea.spring.Spring.init_k_KC0" title="Link to this definition">#</a></dt>
+<dd><p>init_k_KC0: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.init_k_KG">
+<span class="sig-name descname"><span class="pre">init_k_KG</span></span><a class="headerlink" href="#structfea.spring.Spring.init_k_KG" title="Link to this definition">#</a></dt>
+<dd><p>init_k_KG: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.init_k_M">
+<span class="sig-name descname"><span class="pre">init_k_M</span></span><a class="headerlink" href="#structfea.spring.Spring.init_k_M" title="Link to this definition">#</a></dt>
+<dd><p>init_k_M: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.krxe">
+<span class="sig-name descname"><span class="pre">krxe</span></span><a class="headerlink" href="#structfea.spring.Spring.krxe" title="Link to this definition">#</a></dt>
+<dd><p>krxe: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.krye">
+<span class="sig-name descname"><span class="pre">krye</span></span><a class="headerlink" href="#structfea.spring.Spring.krye" title="Link to this definition">#</a></dt>
+<dd><p>krye: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.krze">
+<span class="sig-name descname"><span class="pre">krze</span></span><a class="headerlink" href="#structfea.spring.Spring.krze" title="Link to this definition">#</a></dt>
+<dd><p>krze: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.kxe">
+<span class="sig-name descname"><span class="pre">kxe</span></span><a class="headerlink" href="#structfea.spring.Spring.kxe" title="Link to this definition">#</a></dt>
+<dd><p>kxe: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.kye">
+<span class="sig-name descname"><span class="pre">kye</span></span><a class="headerlink" href="#structfea.spring.Spring.kye" title="Link to this definition">#</a></dt>
+<dd><p>kye: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.kze">
+<span class="sig-name descname"><span class="pre">kze</span></span><a class="headerlink" href="#structfea.spring.Spring.kze" title="Link to this definition">#</a></dt>
+<dd><p>kze: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.n1">
+<span class="sig-name descname"><span class="pre">n1</span></span><a class="headerlink" href="#structfea.spring.Spring.n1" title="Link to this definition">#</a></dt>
+<dd><p>n1: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.n2">
+<span class="sig-name descname"><span class="pre">n2</span></span><a class="headerlink" href="#structfea.spring.Spring.n2" title="Link to this definition">#</a></dt>
+<dd><p>n2: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.probe">
+<span class="sig-name descname"><span class="pre">probe</span></span><a class="headerlink" href="#structfea.spring.Spring.probe" title="Link to this definition">#</a></dt>
+<dd><p>probe: structfea.spring.SpringProbe</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r11">
+<span class="sig-name descname"><span class="pre">r11</span></span><a class="headerlink" href="#structfea.spring.Spring.r11" title="Link to this definition">#</a></dt>
+<dd><p>r11: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r12">
+<span class="sig-name descname"><span class="pre">r12</span></span><a class="headerlink" href="#structfea.spring.Spring.r12" title="Link to this definition">#</a></dt>
+<dd><p>r12: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r13">
+<span class="sig-name descname"><span class="pre">r13</span></span><a class="headerlink" href="#structfea.spring.Spring.r13" title="Link to this definition">#</a></dt>
+<dd><p>r13: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r21">
+<span class="sig-name descname"><span class="pre">r21</span></span><a class="headerlink" href="#structfea.spring.Spring.r21" title="Link to this definition">#</a></dt>
+<dd><p>r21: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r22">
+<span class="sig-name descname"><span class="pre">r22</span></span><a class="headerlink" href="#structfea.spring.Spring.r22" title="Link to this definition">#</a></dt>
+<dd><p>r22: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r23">
+<span class="sig-name descname"><span class="pre">r23</span></span><a class="headerlink" href="#structfea.spring.Spring.r23" title="Link to this definition">#</a></dt>
+<dd><p>r23: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r31">
+<span class="sig-name descname"><span class="pre">r31</span></span><a class="headerlink" href="#structfea.spring.Spring.r31" title="Link to this definition">#</a></dt>
+<dd><p>r31: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r32">
+<span class="sig-name descname"><span class="pre">r32</span></span><a class="headerlink" href="#structfea.spring.Spring.r32" title="Link to this definition">#</a></dt>
+<dd><p>r32: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.r33">
+<span class="sig-name descname"><span class="pre">r33</span></span><a class="headerlink" href="#structfea.spring.Spring.r33" title="Link to this definition">#</a></dt>
+<dd><p>r33: ‘double’</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="structfea.spring.Spring.update_KC0">
+<span class="sig-name descname"><span class="pre">update_KC0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KC0r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KC0c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KC0v</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KC0v_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.spring.Spring.update_KC0" title="Link to this definition">#</a></dt>
+<dd><p>Update sparse vectors for linear constitutive stiffness matrix KC0</p>
+<p>The 72 entries of the matrix of the element, in global coordinates,
+are written at the positions <code class="docutils literal notranslate"><span class="pre">init_k_KC0</span></code> to <code class="docutils literal notranslate"><span class="pre">init_k_KC0</span> <span class="pre">+</span> <span class="pre">71</span></code>:
+the row and column indices, built from <code class="docutils literal notranslate"><span class="pre">c1</span></code> and <code class="docutils literal notranslate"><span class="pre">c2</span></code>, are stored
+in <code class="docutils literal notranslate"><span class="pre">KC0r</span></code> and <code class="docutils literal notranslate"><span class="pre">KC0c</span></code>, and the values are added to those already
+in <code class="docutils literal notranslate"><span class="pre">KC0v</span></code>. The matrix is computed from the rotation matrix and the
+stiffnesses <code class="docutils literal notranslate"><span class="pre">kxe</span></code>, <code class="docutils literal notranslate"><span class="pre">kye</span></code>, <code class="docutils literal notranslate"><span class="pre">kze</span></code>, <code class="docutils literal notranslate"><span class="pre">krxe</span></code>, <code class="docutils literal notranslate"><span class="pre">krye</span></code> and
+<code class="docutils literal notranslate"><span class="pre">krze</span></code>. The rotation matrix must be updated before, when the
+element is not aligned with the global coordinate system, see
+<a class="reference internal" href="#structfea.spring.Spring.update_rotation_matrix" title="structfea.spring.Spring.update_rotation_matrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_rotation_matrix()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>KC0r</strong><span class="classifier">np.array</span></dt><dd><p>Array to store row positions of sparse values. 1-D array of
+integers of the C type <code class="docutils literal notranslate"><span class="pre">long</span></code>, of size at least
+<code class="docutils literal notranslate"><span class="pre">init_k_KC0</span> <span class="pre">+</span> <span class="pre">72</span></code>.</p>
+</dd>
+<dt><strong>KC0c</strong><span class="classifier">np.array</span></dt><dd><p>Array to store column positions of sparse values. Same type and
+size as <code class="docutils literal notranslate"><span class="pre">KC0r</span></code>.</p>
+</dd>
+<dt><strong>KC0v</strong><span class="classifier">np.array</span></dt><dd><p>Array to store sparse values. 1-D array of floats of size at least
+<code class="docutils literal notranslate"><span class="pre">init_k_KC0</span> <span class="pre">+</span> <span class="pre">72</span></code>.</p>
+</dd>
+<dt><strong>update_KC0v_only</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">0</span></code> means that the row and column indices <code class="docutils literal notranslate"><span class="pre">KC0r</span></code>
+and <code class="docutils literal notranslate"><span class="pre">KC0c</span></code> should also be updated. Any other value will only
+update the stiffness matrix values <code class="docutils literal notranslate"><span class="pre">KC0v</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p><span class="math notranslate nohighlight">\(\boldsymbol{K} = \boldsymbol{T} \boldsymbol{K}_e
+\boldsymbol{T}^\top\)</span>, with <span class="math notranslate nohighlight">\(\boldsymbol{K}_e\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{T}\)</span>
+of the notes of <a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="structfea.spring.Spring.update_fint">
+<span class="sig-name descname"><span class="pre">update_fint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">fint</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.spring.Spring.update_fint" title="Link to this definition">#</a></dt>
+<dd><p>Update the internal force vector</p>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">update_probe_finte()</span></code>, transforms the forces and moments of
+<code class="docutils literal notranslate"><span class="pre">probe.finte</span></code> to global coordinates with the rotation matrix and
+adds them to <code class="docutils literal notranslate"><span class="pre">fint</span></code> at the positions <code class="docutils literal notranslate"><span class="pre">c1</span></code> to <code class="docutils literal notranslate"><span class="pre">c1</span> <span class="pre">+</span> <span class="pre">5</span></code> and <code class="docutils literal notranslate"><span class="pre">c2</span></code>
+to <code class="docutils literal notranslate"><span class="pre">c2</span> <span class="pre">+</span> <span class="pre">5</span></code>. The displacements <code class="docutils literal notranslate"><span class="pre">probe.ue</span></code> must be updated before,
+see <a class="reference internal" href="#structfea.spring.Spring.update_probe_ue" title="structfea.spring.Spring.update_probe_ue"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_ue()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>fint</strong><span class="classifier">np.array</span></dt><dd><p>Array that is updated in place with the internal forces. The
+internal forces stored in <code class="docutils literal notranslate"><span class="pre">fint</span></code> are calculated in global
+coordinates. Method <a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_finte()</span></code></a> is called to update
+the parameter <code class="docutils literal notranslate"><span class="pre">finte</span></code> of the <a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> with the
+internal forces in local coordinates. 1-D array of size <code class="docutils literal notranslate"><span class="pre">6*M</span></code>,
+for <span class="math notranslate nohighlight">\(M\)</span> nodes in the model.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The internal forces of <a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_finte()</span></code></a> transformed to
+global coordinates, <span class="math notranslate nohighlight">\(\boldsymbol{f} = \boldsymbol{T}
+\boldsymbol{f}_e\)</span>, with <span class="math notranslate nohighlight">\(\boldsymbol{T}\)</span> of the notes of
+<a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="structfea.spring.Spring.update_probe_finte">
+<span class="sig-name descname"><span class="pre">update_probe_finte</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.spring.Spring.update_probe_finte" title="Link to this definition">#</a></dt>
+<dd><p>Update the internal force vector of the probe</p>
+<p>The attribute <code class="docutils literal notranslate"><span class="pre">finte</span></code> is updated with the <a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> the
+internal forces in local coordinates. While using this function, mind
+that the probe can be shared amongst more than one finite element,
+depending how you defined them, meaning that the probe will always safe
+the values from the last udpate.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">finte</span></code> attribute of object <a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> is
+updated, accessible using <code class="docutils literal notranslate"><span class="pre">.probe.finte</span></code>.</p>
+</div>
+<p>The 12 values of <code class="docutils literal notranslate"><span class="pre">finte</span></code> are overwritten. They are computed from the
+stiffnesses <code class="docutils literal notranslate"><span class="pre">kxe</span></code>, <code class="docutils literal notranslate"><span class="pre">kye</span></code>, <code class="docutils literal notranslate"><span class="pre">kze</span></code>, <code class="docutils literal notranslate"><span class="pre">krxe</span></code>, <code class="docutils literal notranslate"><span class="pre">krye</span></code> and <code class="docutils literal notranslate"><span class="pre">krze</span></code>
+and from the displacements <code class="docutils literal notranslate"><span class="pre">probe.ue</span></code>, which must be updated before,
+see <a class="reference internal" href="#structfea.spring.Spring.update_probe_ue" title="structfea.spring.Spring.update_probe_ue"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_probe_ue()</span></code></a>.</p>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">finte</span> <span class="pre">=</span> <span class="pre">[K_e]</span> <span class="pre">ue</span></code>, with <span class="math notranslate nohighlight">\(\boldsymbol{K}_e\)</span> of the notes of
+<a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>: each stiffness <span class="math notranslate nohighlight">\(k_i\)</span> times the difference of the
+displacements <span class="math notranslate nohighlight">\(i\)</span> of the two nodes, in element coordinates.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="structfea.spring.Spring.update_probe_ue">
+<span class="sig-name descname"><span class="pre">update_probe_ue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">u</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.spring.Spring.update_probe_ue" title="Link to this definition">#</a></dt>
+<dd><p>Update the local displacement vector of the probe of the element</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">ue</span></code> attribute of object <a class="reference internal" href="#structfea.spring.SpringProbe" title="structfea.spring.SpringProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpringProbe</span></code></a> is
+updated, accessible using <code class="docutils literal notranslate"><span class="pre">.probe.ue</span></code>.</p>
+</div>
+<p>The translations and rotations of the two nodes, read from <code class="docutils literal notranslate"><span class="pre">u</span></code> at the
+positions <code class="docutils literal notranslate"><span class="pre">c1</span></code> to <code class="docutils literal notranslate"><span class="pre">c1</span> <span class="pre">+</span> <span class="pre">5</span></code> and <code class="docutils literal notranslate"><span class="pre">c2</span></code> to <code class="docutils literal notranslate"><span class="pre">c2</span> <span class="pre">+</span> <span class="pre">5</span></code>, are
+transformed to the element coordinate system with the transpose
+<span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3}^\top\)</span> of the transformation matrix, which must be updated
+before, see <a class="reference internal" href="#structfea.spring.Spring.update_rotation_matrix" title="structfea.spring.Spring.update_rotation_matrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_rotation_matrix()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>u</strong><span class="classifier">array-like</span></dt><dd><p>Array with global displacements, for a total of <span class="math notranslate nohighlight">\(M\)</span> nodes in
+the model, this array will be arranged as: <span class="math notranslate nohighlight">\(u_1, v_1, w_1, {r_x}_1,
+{r_y}_1, {r_z}_1, u_2, v_2, w_2, {r_x}_2, {r_y}_2, {r_z}_2, ...,
+u_M, v_M, w_M, {r_x}_M, {r_y}_M, {r_z}_M\)</span>. Translations of
+dimension length and rotations, 1-D array of size <code class="docutils literal notranslate"><span class="pre">6*M</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>For each node, <span class="math notranslate nohighlight">\(\{u, v, w\}_e^\top = \boldsymbol{T}_{3\times 3}^\top
+\{u, v, w\}^\top\)</span> and <span class="math notranslate nohighlight">\(\{r_x, r_y, r_z\}_e^\top =
+\boldsymbol{T}_{3\times 3}^\top \{r_x, r_y, r_z\}^\top\)</span>, with
+<span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3}\)</span> of <a class="reference internal" href="#structfea.spring.Spring.update_rotation_matrix" title="structfea.spring.Spring.update_rotation_matrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_rotation_matrix()</span></code></a>,
+whose columns are the element axes in global coordinates.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="structfea.spring.Spring.update_rotation_matrix">
+<span class="sig-name descname"><span class="pre">update_rotation_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">xi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">xj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">xk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">vxyi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">vxyj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">vxyk</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.spring.Spring.update_rotation_matrix" title="Link to this definition">#</a></dt>
+<dd><p>Update the rotation matrix of the element</p>
+<p>Attributes <code class="docutils literal notranslate"><span class="pre">r11,r12,r13,r21,r22,r23,r31,r32,r33</span></code> are updated, with
+the entries <span class="math notranslate nohighlight">\(T_{ij}\)</span> of the transformation matrix <span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3}\)</span>
+from element to global coordinates, whose columns are the element axes.</p>
+<p>The element coordinate system is determined, identifying the <span class="math notranslate nohighlight">\(ijk\)</span>
+components of each axis: <span class="math notranslate nohighlight">\({x_e}_i, {x_e}_j, {x_e}_k\)</span>; <span class="math notranslate nohighlight">\({y_e}_i,
+{y_e}_j, {y_e}_k\)</span>; <span class="math notranslate nohighlight">\({z_e}_i, {z_e}_j, {z_e}_k\)</span>.</p>
+<p>The element <span class="math notranslate nohighlight">\(x\)</span> axis is <code class="docutils literal notranslate"><span class="pre">(xi,</span> <span class="pre">xj,</span> <span class="pre">xk)</span></code>, the <span class="math notranslate nohighlight">\(z\)</span> axis is normal to the
+<span class="math notranslate nohighlight">\(x\)</span> axis and to the vector <code class="docutils literal notranslate"><span class="pre">(vxyi,</span> <span class="pre">vxyj,</span> <span class="pre">vxyk)</span></code>, the <span class="math notranslate nohighlight">\(y\)</span> axis
+completes the right-handed system, and the three axes are normalized.
+The element attributes <code class="docutils literal notranslate"><span class="pre">vxyi</span></code>, <code class="docutils literal notranslate"><span class="pre">vxyj</span></code> and <code class="docutils literal notranslate"><span class="pre">vxyk</span></code> are also
+updated.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>xi, xj, xk</strong><span class="classifier">double</span></dt><dd><p>Components, in global coordinates, of the element x-axis. Only the
+direction of the vector is used.</p>
+</dd>
+<dt><strong>vxyi, vxyj, vxyk</strong><span class="classifier">double</span></dt><dd><p>Components, in global coordinates, of a vector on the <span class="math notranslate nohighlight">\(XY\)</span> plane of
+the element coordinate system. Only the direction of the vector is
+used. A vector parallel to the element x-axis gives a null <span class="math notranslate nohighlight">\(z\)</span> axis
+and a rotation matrix with <code class="docutils literal notranslate"><span class="pre">nan</span></code> entries.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>With <span class="math notranslate nohighlight">\(\boldsymbol{x}\)</span> the vector <code class="docutils literal notranslate"><span class="pre">(xi,</span> <span class="pre">xj,</span> <span class="pre">xk)</span></code> and
+<span class="math notranslate nohighlight">\(\boldsymbol{v}_{xy}\)</span> the vector <code class="docutils literal notranslate"><span class="pre">(vxyi,</span> <span class="pre">vxyj,</span> <span class="pre">vxyk)</span></code>,
+<span class="math notranslate nohighlight">\(\boldsymbol{e}_x = \boldsymbol{x} / \|\boldsymbol{x}\|\)</span> and</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{e}_z = \frac{\boldsymbol{e}_x \times
+\boldsymbol{v}_{xy}}{\|\boldsymbol{e}_x \times
+\boldsymbol{v}_{xy}\|}, \qquad
+\boldsymbol{e}_y = \boldsymbol{e}_z \times \boldsymbol{e}_x\]</div>
+<p>and <span class="math notranslate nohighlight">\(\boldsymbol{T}_{3\times 3} = [\boldsymbol{e}_x, \boldsymbol{e}_y,
+\boldsymbol{e}_z]\)</span>. The axis <span class="math notranslate nohighlight">\(\boldsymbol{e}_y\)</span> is thus the component
+of <span class="math notranslate nohighlight">\(\boldsymbol{v}_{xy}\)</span> normal to <span class="math notranslate nohighlight">\(\boldsymbol{e}_x\)</span>, normalized.
+The norm <span class="math notranslate nohighlight">\(\|\boldsymbol{e}_x \times \boldsymbol{v}_{xy}\|\)</span> vanishes
+when <span class="math notranslate nohighlight">\(\boldsymbol{v}_{xy}\)</span> is parallel to <span class="math notranslate nohighlight">\(\boldsymbol{x}\)</span>, and the
+division then gives the <code class="docutils literal notranslate"><span class="pre">nan</span></code> entries.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.vxyi">
+<span class="sig-name descname"><span class="pre">vxyi</span></span><a class="headerlink" href="#structfea.spring.Spring.vxyi" title="Link to this definition">#</a></dt>
+<dd><p>vxyi: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.vxyj">
+<span class="sig-name descname"><span class="pre">vxyj</span></span><a class="headerlink" href="#structfea.spring.Spring.vxyj" title="Link to this definition">#</a></dt>
+<dd><p>vxyj: ‘double’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.Spring.vxyk">
+<span class="sig-name descname"><span class="pre">vxyk</span></span><a class="headerlink" href="#structfea.spring.Spring.vxyk" title="Link to this definition">#</a></dt>
+<dd><p>vxyk: ‘double’</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="structfea.spring.SpringData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">structfea.spring.</span></span><span class="sig-name descname"><span class="pre">SpringData</span></span><a class="headerlink" href="#structfea.spring.SpringData" title="Link to this definition">#</a></dt>
+<dd><p>Used to allocate memory for the sparse matrices.</p>
+<p>Each attribute is the number of entries that one <a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>
+element writes in the arrays of rows, columns and values of a sparse
+matrix, at the consecutive positions that start at its <code class="docutils literal notranslate"><span class="pre">init_k_KC0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">init_k_KG</span></code> or <code class="docutils literal notranslate"><span class="pre">init_k_M</span></code>. The constructor takes no argument and
+sets the values below.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>KC0_SPARSE_SIZE,</strong><span class="classifier">int</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">KC0_SPARSE_SIZE</span> <span class="pre">=</span> <span class="pre">72</span></code>, written by <a class="reference internal" href="#structfea.spring.Spring.update_KC0" title="structfea.spring.Spring.update_KC0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Spring.update_KC0()</span></code></a>.</p>
+</dd>
+<dt><strong>KG_SPARSE_SIZE,</strong><span class="classifier">int</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">KG_SPARSE_SIZE</span> <span class="pre">=</span> <span class="pre">0</span></code>, the element has no geometric stiffness
+matrix.</p>
+</dd>
+<dt><strong>M_SPARSE_SIZE,</strong><span class="classifier">int</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">M_SPARSE_SIZE</span> <span class="pre">=</span> <span class="pre">0</span></code>, the element has no mass matrix.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringData.KC0_SPARSE_SIZE">
+<span class="sig-name descname"><span class="pre">KC0_SPARSE_SIZE</span></span><a class="headerlink" href="#structfea.spring.SpringData.KC0_SPARSE_SIZE" title="Link to this definition">#</a></dt>
+<dd><p>KC0_SPARSE_SIZE: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringData.KG_SPARSE_SIZE">
+<span class="sig-name descname"><span class="pre">KG_SPARSE_SIZE</span></span><a class="headerlink" href="#structfea.spring.SpringData.KG_SPARSE_SIZE" title="Link to this definition">#</a></dt>
+<dd><p>KG_SPARSE_SIZE: ‘int’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringData.M_SPARSE_SIZE">
+<span class="sig-name descname"><span class="pre">M_SPARSE_SIZE</span></span><a class="headerlink" href="#structfea.spring.SpringData.M_SPARSE_SIZE" title="Link to this definition">#</a></dt>
+<dd><p>M_SPARSE_SIZE: ‘int’</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="structfea.spring.SpringProbe">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">structfea.spring.</span></span><span class="sig-name descname"><span class="pre">SpringProbe</span></span><a class="headerlink" href="#structfea.spring.SpringProbe" title="Link to this definition">#</a></dt>
+<dd><p>Probe used for local coordinates, local displacements, local stresses etc</p>
+<p>The idea behind using a probe is to avoid allocating larger memory buffers
+per finite element. The memory buffers are allocated per probe, and one
+probe can be shared amongst many finite elements, with the information
+being updated and retrieved on demand.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The probe can be shared amongst more than one finite element, 
+depending on how you defined them. Mind that the probe will
+always safe the values from the last udpate.</p>
+</div>
+<p>The constructor takes no argument and allocates the arrays below, filled
+with zeros.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>xe,</strong><span class="classifier">array-like</span></dt><dd><p>Array of size <code class="docutils literal notranslate"><span class="pre">NUM_NODES*DOF//2=6</span></code> containing the nodal coordinates
+in the element coordinate system, in the following order <span class="math notranslate nohighlight">\({x_e}_1,
+{y_e}_1, {z_e}_1, {x_e}_2, {y_e}_2, {z_e}_2\)</span>. Dimension length.
+Not updated by the methods of <a class="reference internal" href="#structfea.spring.Spring" title="structfea.spring.Spring"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spring</span></code></a>.</p>
+</dd>
+<dt><strong>ue,</strong><span class="classifier">array-like</span></dt><dd><p>Array of size <code class="docutils literal notranslate"><span class="pre">NUM_NODES*DOF=12</span></code> containing the element displacements
+in the following order <span class="math notranslate nohighlight">\(u_{e_1}, v_{e_1}, w_{e_1}, {r_x}_{e_1},
+{r_y}_{e_1}, {r_z}_{e_1}, u_{e_2}, v_{e_2}, w_{e_2}, {r_x}_{e_2},
+{r_y}_{e_2}, {r_z}_{e_2}\)</span>. Translations of dimension length and
+rotations. Updated by <a class="reference internal" href="#structfea.spring.Spring.update_probe_ue" title="structfea.spring.Spring.update_probe_ue"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Spring.update_probe_ue()</span></code></a>.</p>
+</dd>
+<dt><strong>finte,</strong><span class="classifier">array-like</span></dt><dd><p>Array of size <code class="docutils literal notranslate"><span class="pre">NUM_NODES*DOF=12</span></code> containing the element internal
+forces corresponding to the degrees-of-freedom described by <code class="docutils literal notranslate"><span class="pre">ue</span></code>,
+forces and moments. Updated by <a class="reference internal" href="#structfea.spring.Spring.update_probe_finte" title="structfea.spring.Spring.update_probe_finte"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Spring.update_probe_finte()</span></code></a>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringProbe.finte">
+<span class="sig-name descname"><span class="pre">finte</span></span><a class="headerlink" href="#structfea.spring.SpringProbe.finte" title="Link to this definition">#</a></dt>
+<dd><p>finte: ‘double[::1]’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringProbe.ue">
+<span class="sig-name descname"><span class="pre">ue</span></span><a class="headerlink" href="#structfea.spring.SpringProbe.ue" title="Link to this definition">#</a></dt>
+<dd><p>ue: ‘double[::1]’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="structfea.spring.SpringProbe.xe">
+<span class="sig-name descname"><span class="pre">xe</span></span><a class="headerlink" href="#structfea.spring.SpringProbe.xe" title="Link to this definition">#</a></dt>
+<dd><p>xe: ‘double[::1]’</p>
+</dd></dl>
+
+</dd></dl>
+
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The theory of this module in context: <a class="reference internal" href="truss_spring.html"><span class="doc">Truss and spring elements</span></a>.</p>
+</div>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="beamlr.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">BeamLR - Linear Timoshenko 3D beam element with reduced integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.beamlr</span></code>)</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="truss.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Truss - Linear truss 3D element with analytical integration (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.truss</span></code>)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Spring - 3D spring element with constant stiffnesses (<code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.spring</span></code>)</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring"><code class="docutils literal notranslate"><span class="pre">Spring</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.c1"><code class="docutils literal notranslate"><span class="pre">Spring.c1</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.c2"><code class="docutils literal notranslate"><span class="pre">Spring.c2</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.eid"><code class="docutils literal notranslate"><span class="pre">Spring.eid</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.init_k_KC0"><code class="docutils literal notranslate"><span class="pre">Spring.init_k_KC0</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.init_k_KG"><code class="docutils literal notranslate"><span class="pre">Spring.init_k_KG</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.init_k_M"><code class="docutils literal notranslate"><span class="pre">Spring.init_k_M</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.krxe"><code class="docutils literal notranslate"><span class="pre">Spring.krxe</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.krye"><code class="docutils literal notranslate"><span class="pre">Spring.krye</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.krze"><code class="docutils literal notranslate"><span class="pre">Spring.krze</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.kxe"><code class="docutils literal notranslate"><span class="pre">Spring.kxe</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.kye"><code class="docutils literal notranslate"><span class="pre">Spring.kye</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.kze"><code class="docutils literal notranslate"><span class="pre">Spring.kze</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.n1"><code class="docutils literal notranslate"><span class="pre">Spring.n1</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.n2"><code class="docutils literal notranslate"><span class="pre">Spring.n2</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.probe"><code class="docutils literal notranslate"><span class="pre">Spring.probe</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r11"><code class="docutils literal notranslate"><span class="pre">Spring.r11</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r12"><code class="docutils literal notranslate"><span class="pre">Spring.r12</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r13"><code class="docutils literal notranslate"><span class="pre">Spring.r13</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r21"><code class="docutils literal notranslate"><span class="pre">Spring.r21</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r22"><code class="docutils literal notranslate"><span class="pre">Spring.r22</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r23"><code class="docutils literal notranslate"><span class="pre">Spring.r23</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r31"><code class="docutils literal notranslate"><span class="pre">Spring.r31</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r32"><code class="docutils literal notranslate"><span class="pre">Spring.r32</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.r33"><code class="docutils literal notranslate"><span class="pre">Spring.r33</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.update_KC0"><code class="docutils literal notranslate"><span class="pre">Spring.update_KC0()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.update_fint"><code class="docutils literal notranslate"><span class="pre">Spring.update_fint()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.update_probe_finte"><code class="docutils literal notranslate"><span class="pre">Spring.update_probe_finte()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.update_probe_ue"><code class="docutils literal notranslate"><span class="pre">Spring.update_probe_ue()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.update_rotation_matrix"><code class="docutils literal notranslate"><span class="pre">Spring.update_rotation_matrix()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.vxyi"><code class="docutils literal notranslate"><span class="pre">Spring.vxyi</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.vxyj"><code class="docutils literal notranslate"><span class="pre">Spring.vxyj</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.Spring.vxyk"><code class="docutils literal notranslate"><span class="pre">Spring.vxyk</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringData"><code class="docutils literal notranslate"><span class="pre">SpringData</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringData.KC0_SPARSE_SIZE"><code class="docutils literal notranslate"><span class="pre">SpringData.KC0_SPARSE_SIZE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringData.KG_SPARSE_SIZE"><code class="docutils literal notranslate"><span class="pre">SpringData.KG_SPARSE_SIZE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringData.M_SPARSE_SIZE"><code class="docutils literal notranslate"><span class="pre">SpringData.M_SPARSE_SIZE</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringProbe"><code class="docutils literal notranslate"><span class="pre">SpringProbe</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringProbe.finte"><code class="docutils literal notranslate"><span class="pre">SpringProbe.finte</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringProbe.ue"><code class="docutils literal notranslate"><span class="pre">SpringProbe.ue</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#structfea.spring.SpringProbe.xe"><code class="docutils literal notranslate"><span class="pre">SpringProbe.xe</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/spring.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021-2026, Saullo G. P. Castro.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

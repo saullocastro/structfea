@@ -1,0 +1,13 @@
+[
+ {
+  "name": "main (development)",
+  "version": "main",
+  "url": "https://saullocastro.github.io/structfea/main/"
+ },
+ {
+  "name": "0.12.4 (latest)",
+  "version": "0.12.4",
+  "url": "https://saullocastro.github.io/structfea/0.12.4/",
+  "preferred": true
+ }
+]
