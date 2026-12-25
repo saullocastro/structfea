@@ -615,10 +615,10 @@ def test_macneal_harder_twisted_beam(name, nx, ny):
 # ---------------------------------------------------------------------------
 # von Kármán strains: internal forces, KCNL and tangent
 # ---------------------------------------------------------------------------
-def von_karman(e, name, prop, u, hg=None):
+def von_karman(e, name, prop, u, hg=None, inplane=1):
     r"""``fint`` with ``nonlinear=1``, ``KC0``, ``KCNL`` and ``KG`` of one
     element at ``u``, global coordinates; ``hg``, the ``hgfactor_*`` of
-    Quad4R, passed to every method"""
+    Quad4R, passed to every method, and ``inplane`` to the last two"""
     kw = {} if hg is None else dict(hgfactor_membrane=hg[0],
                                     hgfactor_physical=hg[1])
     e.update_probe_ue(u)
@@ -626,10 +626,10 @@ def von_karman(e, name, prop, u, hg=None):
     e.update_fint(f, prop, nonlinear=1, **kw)
     K0, _ = dense(name, 'KC0', lambda r, c, v: e.update_KC0(r, c, v, prop,
                                                             **kw))
-    KN, _ = dense(name, 'KCNL', lambda r, c, v: e.update_KCNL(r, c, v, prop,
-                                                              **kw))
-    KG, _ = dense(name, 'KG', lambda r, c, v: e.update_KG(r, c, v, prop,
-                                                          **kw))
+    KN, _ = dense(name, 'KCNL', lambda r, c, v: e.update_KCNL(
+        r, c, v, prop, inplane=inplane, **kw))
+    KG, _ = dense(name, 'KG', lambda r, c, v: e.update_KG(
+        r, c, v, prop, inplane=inplane, **kw))
     return f, K0, KN, KG
 
 
@@ -653,14 +653,19 @@ def test_von_karman_flat_element_at_J_ue(name):
     r"""Warped element, von Kármán strains: the internal forces are ``J^T``
     times those of the flat element (``warp_offsets = 0``) at ``J ue``, and
     ``KCNL = J^T KCNL_flat(J ue) J - K_E``, with ``K_E`` from the linear
-    nodal forces of the flat element, the term that ``update_KG`` adds"""
+    nodal forces of the flat element, the term that ``update_KG`` adds
+
+    ``inplane=0``: the offsets do not enter the in-plane slopes that
+    ``update_KG`` adds and ``update_KCNL`` subtracts by default, so that the
+    transformation holds for the von Kármán terms alone; both values give
+    the same ``KCNL + KG``"""
     prop = laminate()
     u = np.random.default_rng(7).standard_normal(24)*2e-3
     e1 = element(name, X_WARPED, 1)
     e0 = element(name, X_WARPED, 0)
     Jg = J_global(e1)
-    f1, _, KN1, KG1 = von_karman(e1, name, prop, u)
-    f0, _, KN0, KG0 = von_karman(e0, name, prop, Jg @ u)
+    f1, _, KN1, KG1 = von_karman(e1, name, prop, u, inplane=0)
+    f0, _, KN0, KG0 = von_karman(e0, name, prop, Jg @ u, inplane=0)
     assert np.abs(f1 - Jg.T @ f0).max() <= 1e-13*np.abs(f1).max()
     e0.update_probe_finte(prop)
     KE = eccentricity(e0, np.array(e0.probe.finte))
@@ -668,6 +673,8 @@ def test_von_karman_flat_element_at_J_ue(name):
     assert np.abs(KE).max() > 1e-4*scale
     assert np.abs(KN1 - (Jg.T @ KN0 @ Jg - KE)).max() <= 1e-13*scale
     assert np.abs(KG1 - (KG0 + KE)).max() <= 1e-13*np.abs(KG1).max()
+    _, _, KN, KG = von_karman(e1, name, prop, u)
+    assert np.abs(KN + KG - (KN1 + KG1)).max() <= 1e-13*scale
 
 
 @pytest.mark.parametrize('name', NAMES)

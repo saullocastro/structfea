@@ -27,7 +27,7 @@ Gauss-Legendre points:
 - transverse shear: the assumed strains below, with two by two points,
   with the default ``shear_model = 1``;
 - the geometric stiffness, ``KCNL`` and the non-linear internal forces:
-  two by two points for the membrane forces, with the slopes of `w` of
+  two by two points for the membrane forces, with the slopes of
   `Geometric stiffness`_ below.
 
 
@@ -118,7 +118,7 @@ Geometric stiffness
 -------------------
 
 The membrane forces of :eq:`sh-KG` are integrated with two by two points.
-The slopes `w_{,x}` and `w_{,y}` are taken at the same points with the
+The slopes of the three displacements are taken at the same points with the
 default ``shear_model = 1``, and at the centroid with ``shear_model = 0``
 or ``centroid_slopes = 1``, see :meth:`.Quad4.update_KG`. The reason is
 the hourglass pattern `w = \xi \eta` with zero rotations, which has no

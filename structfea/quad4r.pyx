@@ -6902,7 +6902,7 @@ cdef class Quad4R:
 
 
     cdef void _update_probe_KCNLve(Quad4R self, ShellProp prop,
-                                   double *fw) noexcept nogil:
+                                   double *fw, int inplane) noexcept nogil:
         r"""Update the probe values of the nonlinear stiffness matrix
 
         The attribute ``KCNLve`` of the :class:`.Quad4RProbe` is updated with
@@ -6952,6 +6952,8 @@ cdef class Quad4R:
         cdef double A[9]
         cdef double B[9]
         cdef double NNL[3]
+        cdef double N[3]
+        cdef double Sip[16]
         # NOTE products stored row by row, with 3 rows and NUM_NODES*DOF columns
         cdef double ABL[72]
         cdef double BNL[72]
@@ -6990,6 +6992,8 @@ cdef class Quad4R:
 
         for i in range(24*24):
             KCNLve[i] = 0.
+        for i in range(NUM_NODES*NUM_NODES):
+            Sip[i] = 0.
 
         # NOTE same two-point Gauss-Legendre quadrature as in update_KG
         wij = 1.
@@ -7038,11 +7042,33 @@ cdef class Quad4R:
                             + Sw_y[i]*(NNL[2]*Sw_x[j] + NNL[1]*Sw_y[j])
                         )
 
+                # NOTE terms of the in-plane slopes that update_KG adds for the
+                #      linear strains, subtracted below, see the Notes of
+                #      update_KCNL
+                if inplane:
+                    for a in range(3):
+                        N[a] = 0.
+                        for i in range(24):
+                            N[a] += ABL[24*a + i]*ue[i]
+                    for i in range(NUM_NODES):
+                        for j in range(NUM_NODES):
+                            Sip[NUM_NODES*i + j] += wij*detJ*(
+                                Sw_x[DOF*i + 2]*(N[0]*Sw_x[DOF*j + 2]
+                                                 + N[2]*Sw_y[DOF*j + 2])
+                                + Sw_y[DOF*i + 2]*(N[2]*Sw_x[DOF*j + 2]
+                                                   + N[1]*Sw_y[DOF*j + 2]))
+
         if warped:
             # NOTE J^T KCNL J of the flat element, minus the eccentricity
             #      term that update_KG adds, see the Notes of update_KCNL
             _warp_K(zw, KCNLve)
             _warp_KE_sub(zw, fw, KCNLve)
+
+        if inplane:
+            for i in range(NUM_NODES):
+                for j in range(NUM_NODES):
+                    KCNLve[24*DOF*i + DOF*j] -= Sip[NUM_NODES*i + j]
+                    KCNLve[24*(DOF*i + 1) + DOF*j + 1] -= Sip[NUM_NODES*i + j]
 
 
     cdef void _update_probe_finte_nonlinear(Quad4R self,
@@ -7195,7 +7221,8 @@ cdef class Quad4R:
                            ShellProp prop,
                            int update_KCNLv_only=0,
                            double hgfactor_membrane=1.,
-                           double hgfactor_physical=1.
+                           double hgfactor_physical=1.,
+                           int inplane=1
                            ):
         r"""Update sparse vectors for the nonlinear stiffness matrix KCNL
 
@@ -7239,6 +7266,11 @@ cdef class Quad4R:
             The default ``0`` means that the row and column indices ``KCNLr`` and
             ``KCNLc`` should also be updated. Any other value will only update the
             stiffness matrix values ``KCNLv``.
+        inplane : int, optional
+            The value given to :meth:`.update_KG`, default ``1`` in both
+            methods. With ``1`` the terms of the in-plane slopes of
+            :meth:`.update_KG` are subtracted, see the Notes; ``0`` gives the
+            terms of the von Kármán strains alone.
         hgfactor_membrane, hgfactor_physical : double, optional
             Read only with ``warp_offsets = 1`` and a warped element, for the
             nodal forces of the eccentricity term of the rigid offsets, which
@@ -7292,6 +7324,13 @@ cdef class Quad4R:
         is the exact Jacobian of the internal forces of :meth:`.update_fint` with
         ``nonlinear=1``, and a Newton-Raphson iteration built on them converges
         quadratically. The quadrature of :meth:`.update_KG` is used.
+
+        With ``inplane = 1`` the terms of `u_{,a} u_{,b} + v_{,a} v_{,b}` that
+        :meth:`.update_KG` adds for the linear strains are subtracted here,
+        with the same quadrature. They belong to the stability of the
+        pre-buckling state, not to the von Kármán strains of the internal
+        forces: the sum ``KC0 + KCNL + KG`` is the same for both values of
+        ``inplane``, as long as the two methods receive the same one.
 
         The linear part of the internal forces, ``KC0*u``, keeps the
         quadratures of KC0, whereas the nonlinear terms of
@@ -7419,7 +7458,7 @@ cdef class Quad4R:
                                 KCNLr[k] = c[node_i] + m
                                 KCNLc[k] = c[node_j] + n
 
-            self._update_probe_KCNLve(prop, fw)
+            self._update_probe_KCNLve(prop, fw, inplane)
 
             # NOTE from element to global coordinates:
             #
@@ -7447,12 +7486,13 @@ cdef class Quad4R:
                          ShellProp prop,
                          int update_KGv_only=0,
                          double hgfactor_membrane=1.,
-                         double hgfactor_physical=1.
+                         double hgfactor_physical=1.,
+                         int inplane=1
                          ):
         r"""Update sparse vectors for geometric stiffness matrix KG
 
         The stress resultants are integrated with a two-point Gauss-Legendre
-        quadrature in each direction and the slopes of `w` are taken at the
+        quadrature in each direction and the slopes are taken at the
         centroid, see the Notes.
 
         Before this function is called, the probe :class:`.Quad4RProbe`
@@ -7498,6 +7538,12 @@ cdef class Quad4R:
             :meth:`.update_KC0` and :meth:`.update_fint`. The same values must
             be passed to :meth:`.update_KCNL` for the exact tangent of the
             von Kármán internal forces. Default ``1.``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
+            Pass the same value to :meth:`.update_KCNL` for the exact tangent
+            of the internal forces.
 
         Notes
         -----
@@ -7505,19 +7551,42 @@ cdef class Quad4R:
 
         .. math::
 
-            \boldsymbol{K}_G = \sum w_{ij} \det J \left( N_{xx} \boldsymbol{G}_x^\top
-            \boldsymbol{G}_x + N_{yy} \boldsymbol{G}_y^\top \boldsymbol{G}_y
-            + N_{xy} (\boldsymbol{G}_x^\top \boldsymbol{G}_y
-            + \boldsymbol{G}_y^\top \boldsymbol{G}_x) \right)
+            \boldsymbol{K}_G = \sum w_{ij} \det J \sum_{d = u, v, w} \left(
+            N_{xx} \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d
+            + N_{yy} \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d
+            + N_{xy} (\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d
+            + \boldsymbol{G}_y^{d\top} \boldsymbol{G}_x^d) \right)
 
-        with `\boldsymbol{G}_x` and `\boldsymbol{G}_y` the rows of `w_{,x}`
-        and `w_{,y}` at the centroid, see :meth:`._update_probe_BL_G`, `w` being the displacement along the
-        element normal, i.e. the combination of the global translations with
-        ``r13, r23, r33``, and `\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
+        with `\boldsymbol{G}_x^d` and `\boldsymbol{G}_y^d` the rows of the
+        slopes `d_{,x}` and `d_{,y}` of the element displacement `d` at the
+        centroid, those of `w` being the rows of
+        :meth:`._update_probe_BL_G`, and `\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
         + \boldsymbol{B} \boldsymbol{\kappa}` the stress resultants of the linear strains of the
         Notes of :mod:`structfea.quad4r`. KG is linear in the displacements
         ``ue``, such that ``KC0 + lambda*KG`` gives the linear buckling problem
         for the load multiplier ``lambda`` of the pre-buckling state.
+
+        The three displacements are those of the Green-Lagrange membrane
+        strains, `\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+        v_{,b} + w_{,a} w_{,b})/2`; they have the same slopes of the shape
+        functions, such that the 3 by 3 block of two nodes is a scalar times
+        the identity, in any coordinate system. With ``inplane = 0`` only `d =
+        w` is kept, the operator of the Donnell theory, and the block is the
+        same scalar times `\boldsymbol{n} \boldsymbol{n}^\top`,
+        `\boldsymbol{n}` the element normal. That matrix leaves out the
+        work of the membrane forces on the displacements in the surface, and
+        its buckling loads are too high when parts of the structure move in
+        their own plane: twice the right load for a tube or a box that
+        buckles as a column. The terms of the moments and of the transverse
+        shear forces are not contained, nor those of the drilling rotations
+        in the in-plane displacements, see the section on the geometric
+        stiffness of the page on the formulation of the shells.
+
+        The hourglass patterns `u = \xi \eta` and `v = \xi \eta` have no slope
+        at the centroid either, whatever the shape of the element: they have
+        no geometric stiffness, and the hourglass control of the membrane in
+        KC0, small as it may be, cannot give spurious in-plane modes, see
+        ``tests/test_shells_KG_inplane.py``.
 
         The slopes are taken at the centroid, the single integration point of
         the transverse shear and of the curvatures in KC0, whereas the stress
@@ -7545,9 +7614,15 @@ cdef class Quad4R:
 
         Warped elements, ``warp_offsets = 1``, see the Notes of
         :class:`.Quad4R`: the stress resultants are those of the displacements
-        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element, and the matrix
-        above, which has no entries of the in-plane translations, is not
-        changed by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`. The
+        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element. The terms of
+        `w` have no entries of the in-plane translations and are not changed
+        by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`; those of
+        `u` and `v` are taken with the translations of the nodes, without the
+        offsets, whose terms would couple the translations to the rotations
+        and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+        its length and compressed, these terms would change the three lowest
+        loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+        with 12 by 2 and 0.01 % with 24 by 4. The
         rigid offsets add on the rotations of each node the eccentricity
         geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
         p. 2304, name without giving it (see the references of
@@ -7595,6 +7670,7 @@ cdef class Quad4R:
         cdef double A11, A12, A16, A22, A26, A66
         cdef double B11, B12, B16, B22, B26, B66
         cdef double r13, r23, r33
+        cdef double t11, t12, t13, t22, t23, t33
         cdef double j11, j12, j21, j22
         cdef double S1_x, S2_x, S3_x, S4_x, S1_y, S2_y, S3_y, S4_y
         cdef double Scx[4]
@@ -7636,6 +7712,19 @@ cdef class Quad4R:
             r13 = self.r13
             r23 = self.r23
             r33 = self.r33
+            # NOTE factors of the entries (m, n) of the 3x3 block of two nodes:
+            #      n n^T for the slopes of w alone, plus I - n n^T, thus the
+            #      identity, for those of the three displacements
+            if inplane:
+                t11 = t22 = t33 = 1.
+                t12 = t13 = t23 = 0.
+            else:
+                t11 = r13**2
+                t12 = r13*r23
+                t13 = r13*r33
+                t22 = r23**2
+                t23 = r23*r33
+                t33 = r33**2
 
             # NOTE ignoring z in local coordinates
             x1 = self.probe.xe[0]
@@ -8164,293 +8253,293 @@ cdef class Quad4R:
                     S4_y = Scy[3]
 
                     k = self.init_k_KG
-                    KGv[k] += r13**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
 
             if warped:
                 # NOTE eccentricity geometric stiffness of the rigid offsets
@@ -8474,6 +8563,7 @@ cdef class Quad4R:
                                       long [::1] KGc,
                                       double [::1] KGv,
                                       int update_KGv_only=0,
+                                      int inplane=1
                                       ):
         r"""Update sparse vectors for geometric stiffness matrix KG
 
@@ -8515,6 +8605,10 @@ cdef class Quad4R:
             The default ``0`` means that the row and column indices ``KGr``
             and ``KGc`` are also updated. Any other value will only update the
             values ``KGv``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
 
         Notes
         -----
@@ -8526,9 +8620,15 @@ cdef class Quad4R:
 
         Warped elements, ``warp_offsets = 1``, see the Notes of
         :class:`.Quad4R`: the stress resultants are those of the displacements
-        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element, and the matrix
-        above, which has no entries of the in-plane translations, is not
-        changed by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`. The
+        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element. The terms of
+        `w` have no entries of the in-plane translations and are not changed
+        by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`; those of
+        `u` and `v` are taken with the translations of the nodes, without the
+        offsets, whose terms would couple the translations to the rotations
+        and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+        its length and compressed, these terms would change the three lowest
+        loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+        with 12 by 2 and 0.01 % with 24 by 4. The
         rigid offsets add on the rotations of each node the eccentricity
         geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
         p. 2304, name without giving it (see the references of
@@ -8567,6 +8667,7 @@ cdef class Quad4R:
         cdef double wij, detJ, xi, eta
         cdef double points[2]
         cdef double r13, r23, r33
+        cdef double t11, t12, t13, t22, t23, t33
         cdef double j11, j12, j21, j22
         cdef double S1_x, S2_x, S3_x, S4_x, S1_y, S2_y, S3_y, S4_y
         cdef double Scx[4]
@@ -8577,6 +8678,19 @@ cdef class Quad4R:
             r13 = self.r13
             r23 = self.r23
             r33 = self.r33
+            # NOTE factors of the entries (m, n) of the 3x3 block of two nodes:
+            #      n n^T for the slopes of w alone, plus I - n n^T, thus the
+            #      identity, for those of the three displacements
+            if inplane:
+                t11 = t22 = t33 = 1.
+                t12 = t13 = t23 = 0.
+            else:
+                t11 = r13**2
+                t12 = r13*r23
+                t13 = r13*r33
+                t22 = r23**2
+                t23 = r23*r33
+                t33 = r33**2
 
             # NOTE ignoring z in local coordinates
             x1 = self.probe.xe[0]
@@ -9097,293 +9211,293 @@ cdef class Quad4R:
                     S4_y = Scy[3]
 
                     k = self.init_k_KG
-                    KGv[k] += r13**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S1_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S2_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S3_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S1_x*detJ*wij + Nxy*S1_y*detJ*wij) + S4_y*(Nxy*S1_x*detJ*wij + Nyy*S1_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S1_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S2_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S3_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S2_x*detJ*wij + Nxy*S2_y*detJ*wij) + S4_y*(Nxy*S2_x*detJ*wij + Nyy*S2_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S1_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S2_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S3_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S3_x*detJ*wij + Nxy*S3_y*detJ*wij) + S4_y*(Nxy*S3_x*detJ*wij + Nyy*S3_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t11*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t12*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t22*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S1_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S1_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S2_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S2_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S3_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S3_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r13*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t13*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r23*r33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t23*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
                     k += 1
-                    KGv[k] += r33**2*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
+                    KGv[k] += t33*(S4_x*(Nxx*S4_x*detJ*wij + Nxy*S4_y*detJ*wij) + S4_y*(Nxy*S4_x*detJ*wij + Nyy*S4_y*detJ*wij))
 
             # NOTE eccentricity geometric stiffness of the rigid offsets,
             #      with the forces of the given stress resultants at the

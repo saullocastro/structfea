@@ -50,24 +50,31 @@ def test_linear_buckling_cylinder(mode=0, plot_pyvista=False, refinement=1):
 
     Measured with this test, ``Pcr`` in kN, with the default Quad4, the
     assumed transverse shear strains of the MITC4 element and the slopes of
-    `w` of the geometric stiffness at the two-by-two points, and with the
+    the geometric stiffness at the two-by-two points, and with ``inplane =
+    0``, the geometric stiffness of the versions up to 0.12.4 without the
+    slopes of the in-plane displacements, with the same points and with the
     slopes at the centroid, the one-point
     transverse shear of ``shear_model = 0`` except in row 1, measured with
     ``shear_model = 1`` and ``centroid_slopes = 1``, with the
     approximate wall time of the latter::
 
-        refinement  ntheta  elements   default   centroid    time
-             1         40       440     -494.8     -590.0      1 s
-             2         80      1920     -330.0     -352.0     20 s
-             4        160      8000     -291.5     -297.0    145 s
-             6        240     18240     -284.4     -286.7    385 s
-             8        320     32640               -283.2    942 s
-        extrapolated                    -278.8     -278.9
+                                              inplane = 0
+        refinement  ntheta  elements   default   2x2    centroid    time
+             1         40       440     -484.0  -494.8   -590.0      1 s
+             2         80      1920     -326.6  -330.0   -352.0     20 s
+             4        160      8000     -289.5  -291.5   -297.0    145 s
+             6        240     18240     -282.5  -284.4   -286.7    385 s
+             8        320     32640                      -283.2    942 s
+        extrapolated                    -276.9  -278.8   -278.9
+
+    With ``centroid_slopes = 1`` and the default ``inplane = 1`` rows 1, 2 and
+    4 are -573.1, -347.5 and -294.9 kN. The other values of this docstring were measured
+    with ``inplane = 0``.
 
     With ``shear_model = 0`` row 1 is -590.3 kN, 0.05 per cent more than
     with ``centroid_slopes = 1``. The extrapolation fits ``a +
-    c*ntheta**-p`` to the three finest meshes, p = 2.0 for the default and
-    p = 2.1 with the slopes at the centroid.
+    c*ntheta**-p`` to the three finest meshes, p = 2.0 at the two-by-two
+    points and p = 2.1 with the slopes at the centroid.
 
     Notes
     -----
@@ -565,9 +572,12 @@ def test_linear_buckling_cylinder(mode=0, plot_pyvista=False, refinement=1):
     assert np.isclose(Pcr3, Pcr, rtol=1e-6)
     # NOTE Pcr in N pre-determined with this same test at the same
     #      refinement, see the table of the docstring. The tolerance, rtol =
-    #      1e-4, is for the round-off of other platforms and solvers only
+    #      1e-4, is for the round-off of other platforms and solvers only.
+    #      The value up to version 0.12.4, -494816.25, came from a geometric
+    #      stiffness without the slopes of the in-plane displacements, now
+    #      inplane=0
     predetermined = {
-        1: -494816.25,
+        1: -483971.018,
     }
     if refinement in predetermined:
         assert np.isclose(Pcr, predetermined[refinement], rtol=1e-4)

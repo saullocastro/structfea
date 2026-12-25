@@ -37,7 +37,7 @@ membrane and in their cost; the theory of each one is in
         (1977), whose two zero-energy modes make a strip one element wide
         too flexible in torsion, see the zero-energy modes in
         the Notes of :mod:`.quad4`. The geometric stiffness takes the
-        slopes of `w` at the two-by-two points by default, and at the
+        slopes at the two-by-two points by default, and at the
         centroid with ``shear_model = 0`` or ``centroid_slopes = 1``, such
         that the hourglass mode of `w` is not a spurious buckling mode with
         either transverse shear, see :meth:`.Quad4.update_KG`; the default
@@ -138,9 +138,10 @@ forces become `\boldsymbol{J}^\top \boldsymbol{K} \boldsymbol{J}` and
 `\boldsymbol{J}^\top \boldsymbol{f}` of the facet evaluated at
 `\boldsymbol{J} \boldsymbol{u}_e`, the geometric stiffness adds the
 eccentricity term `\boldsymbol{K}_E` of the offsets on the rotations of
-each node, which ``KCNL`` subtracts, ``KCNL`` being `\boldsymbol{J}^\top
-\boldsymbol{K}^f \boldsymbol{J} - \boldsymbol{K}_E` with
-`\boldsymbol{K}^f` the ``KCNL`` of the facet, so that ``KC0 +
+each node, which ``KCNL`` subtracts, ``KCNL`` being, with ``inplane=0``,
+`\boldsymbol{J}^\top \boldsymbol{K}^f \boldsymbol{J} - \boldsymbol{K}_E`
+with `\boldsymbol{K}^f` the ``KCNL`` of the facet. The in-plane slopes of
+``KG`` are those of the translations of the nodes, so that ``KC0 +
 KCNL + KG`` remains the exact Jacobian of the von Kármán internal forces,
 and ``KC0`` annihilates the six rigid motions of the warped nodes, see the
 Notes of :class:`.Quad4`, :meth:`.Quad4.update_KG` and

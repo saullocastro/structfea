@@ -80,6 +80,18 @@ load. A preload beyond its own buckling load makes the first matrix
 indefinite, which :func:`.linear_buckling` reports, see
 :doc:`eigenvalue_solvers`.
 
+**Shells.** The geometric stiffness matrix of the shells contains the work
+of the membrane forces on the slopes of the three displacements, and is thus
+valid for modes that move parts of the structure in their own plane: columns
+of thin walls, beams with flanges, stiffeners, long cylinders. Up to version 0.12.4 it had the
+slopes of the displacement along the normal alone, which gives loads that
+are too high for such modes, three times for an I-section about its weak
+axis and four times for the lateral buckling of an I-beam; ``inplane=0`` of ``update_KG`` and ``update_KG_given_stress``
+gives that matrix. The derivation, the factors and the terms that are not
+contained, those of the moments and of the shear forces before buckling, are
+in :doc:`shell_formulation`, section *Geometric stiffness of the linear
+buckling*.
+
 **Elements.** The beams have ``update_KG`` for the axial force of the
 pre-buckling state and take the slopes of their geometric stiffness
 matrices from the interpolations of the transverse displacements, such that
@@ -101,7 +113,12 @@ imperfections, has a limit load that is traced with the non-linear
 analyses of :doc:`nonlinear_analyses` and :doc:`arc_length_methods`. A
 geometric stiffness matrix built at a converged non-linear state,
 ``calc_kG(c, NLgeom=True)``, linearizes the stability about that state
-instead.
+instead: the sum ``calc_kC + calc_kG`` is then the tangent stiffness matrix
+of the kinematics of the model, which for the von Kármán strains of the
+shells has no in-plane slopes, since ``update_KCNL`` subtracts those of
+``update_KG``. Where the mode moves walls in their own plane, use
+``kinematics='corotational'`` of :class:`.CorotationalModel`, whose tangent
+contains them.
 
 
 Follower loads and flutter
@@ -147,7 +164,8 @@ solved by ``omegan, eigvecs = natural_frequency(Kuu, Muu,
 num_eigvalues=...)``, which returns the circular frequencies `\omega_n`, in
 rad/s with consistent units, in increasing order. `\boldsymbol{K}` is
 `\boldsymbol{K}_{C0}`, plus the geometric stiffness matrix of a pre-stress when it
-applies, e.g. ``KC0uu + KGuu``: a compressive pre-stress lowers the
+applies, e.g. ``KC0uu + KGuu``, for the shells with the slopes of the three
+displacements as in the linear buckling: a compressive pre-stress lowers the
 frequencies, and the lowest one vanishes at the critical load multiplier of
 :eq:`ev-buckling`, see ``tests/test_solver_natural_frequency.py``. A
 pre-stress beyond the buckling load gives negative `\omega_n^2`, returned as

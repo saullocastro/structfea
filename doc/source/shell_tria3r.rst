@@ -112,8 +112,8 @@ displacement field with all rotations at zero is `3 \times 10^{-1}`, `2
 \times 10^{-2}` and `1 \times 10^{-3}` of that of :class:`.Quad4` at
 `\ell/h` of 1.25, 6.25 and 25, see
 ``tests/test_transverse_shear_stiffness.py``. The geometric stiffness
-matrix works on the slopes of `w`, which is that subspace, and the
-buckling loads of thin shells are the most affected.
+matrix works on the slopes of the translations, those of `w` being that
+subspace, and the buckling loads of thin shells are the most affected.
 
 
 Zero-energy modes
