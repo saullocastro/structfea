@@ -29,6 +29,10 @@ Documentation
 -------------
 
 The documentation is available on: https://saullocastro.github.io/structfea.
+This address leads to the latest release. Every release from 0.12.4 on keeps its
+own pages, and those of the development version are on
+https://saullocastro.github.io/structfea/main/. The menu at the top of the pages
+changes the version.
 
 
 Important features of this library
