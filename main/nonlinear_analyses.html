@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1159,7 +1173,10 @@ derivatives of the strains. The elements group the terms as their <code class="d
 <li><p><code class="docutils literal notranslate"><span class="pre">KCNL</span></code>, of <code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code>, is <span class="math notranslate nohighlight">\(\boldsymbol{K}_{CNL} + \boldsymbol{K}_{GNL}\)</span>;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">KG</span></code>, of <code class="docutils literal notranslate"><span class="pre">update_KG</span></code>, is <span class="math notranslate nohighlight">\(\boldsymbol{K}_G\)</span>, which is linear in
 <span class="math notranslate nohighlight">\(\boldsymbol{u}\)</span> and therefore scales with the load multiplier of the linear
-buckling analysis, see <a class="reference internal" href="eigenvalue_analyses.html"><span class="doc">Linear buckling and natural frequencies</span></a>;</p></li>
+buckling analysis, see <a class="reference internal" href="eigenvalue_analyses.html"><span class="doc">Linear buckling and natural frequencies</span></a>; that of the shells
+also has the slopes of the in-plane displacements, which the linear
+buckling needs and the von Kármán strains do not have, and <code class="docutils literal notranslate"><span class="pre">KCNL</span></code>
+subtracts them, see <a class="reference internal" href="shell_formulation.html"><span class="doc">Shell elements: kinematics and formulation</span></a>;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fint</span></code>, of <code class="docutils literal notranslate"><span class="pre">update_fint(...,</span> <span class="pre">nonlinear=1)</span></code>, is <span class="math notranslate nohighlight">\(\boldsymbol{F}_{int}\)</span>.</p></li>
 </ul>
 <p>Their sum <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span> <span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> is the exact derivative of <code class="docutils literal notranslate"><span class="pre">fint</span></code> for every

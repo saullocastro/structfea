@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1271,11 +1285,13 @@ the Notes of <a class="reference internal" href="quad4r.html#module-structfea.qu
 <section id="geometric-stiffness">
 <h2>Geometric stiffness<a class="headerlink" href="#geometric-stiffness" title="Link to this heading">#</a></h2>
 <p>The membrane forces of <a class="reference internal" href="shell_formulation.html#equation-sh-kg">(12)</a> are integrated with two by two points,
-and the slopes of <span class="math notranslate nohighlight">\(w\)</span> are taken at the centroid, the single point of the
+and the slopes are taken at the centroid, the single point of the
 curvatures and of the transverse shear in <code class="docutils literal notranslate"><span class="pre">KC0</span></code>, see
 <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_KG()</span></code></a>. The hourglass pattern <span class="math notranslate nohighlight">\(w = \xi \eta\)</span> then has no
 geometric stiffness, as it has no stiffness in <code class="docutils literal notranslate"><span class="pre">KC0</span></code> besides the
-stabilisation of the transverse shear; with the slopes at the two by two
+stabilisation of the transverse shear, and the same holds for the in-plane
+patterns <span class="math notranslate nohighlight">\(u = \xi \eta\)</span> and <span class="math notranslate nohighlight">\(v = \xi \eta\)</span>, whose stiffness in <code class="docutils literal notranslate"><span class="pre">KC0</span></code> is
+the hourglass control of the membrane; with the slopes at the two by two
 points, a linear buckling analysis could return a spurious mode of <span class="math notranslate nohighlight">\(w\)</span>
 alternating in sign from node to node, e.g. 41 % below the Mindlin
 solution of a simply supported square plate with <span class="math notranslate nohighlight">\(b/h = 10\)</span> and 16 by 16
@@ -1309,7 +1325,7 @@ term of the rigid offsets, see <a class="reference internal" href="element_choic
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_KA_beta" title="structfea.quad4r.Quad4R.update_KA_beta"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_KA_beta()</span></code></a>, <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_KA_gamma" title="structfea.quad4r.Quad4R.update_KA_gamma"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_KA_gamma()</span></code></a>,
 <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R.update_CA" title="structfea.quad4r.Quad4R.update_CA"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4R.update_CA()</span></code></a></p></td>
-<td><p>piston theory, <a class="reference internal" href="shell_formulation.html#equation-sh-piston-matrices">(14)</a></p></td>
+<td><p>piston theory, <a class="reference internal" href="shell_formulation.html#equation-sh-piston-matrices">(16)</a></p></td>
 </tr>
 </tbody>
 </table>

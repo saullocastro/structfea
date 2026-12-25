@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1258,7 +1272,9 @@ non-linear strains, <span class="math notranslate nohighlight">\(\boldsymbol{K}_
 stiffness matrix of the geometrically non-linear analyses;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">KG</span></code>, the geometric stiffness matrix <span class="math notranslate nohighlight">\(\boldsymbol{K}_G(\boldsymbol{u})\)</span>, from the stress
 resultants of the displacements in the probe, or, for the shells, of
-given membrane stress resultants with <code class="docutils literal notranslate"><span class="pre">update_KG_given_stress</span></code>; 36 of
+given membrane stress resultants with <code class="docutils literal notranslate"><span class="pre">update_KG_given_stress</span></code>; for the
+shells it has the slopes of the three displacements, see
+<a class="reference internal" href="shell_formulation.html"><span class="doc">Shell elements: kinematics and formulation</span></a>; 36 of
 the 180 entries of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> and <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> hold the
 eccentricity term of the rigid offsets of a warped element, on the
 rotations of each node, zero for a flat element, see

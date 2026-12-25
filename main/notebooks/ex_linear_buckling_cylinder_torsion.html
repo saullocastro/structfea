@@ -57,7 +57,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Natural frequency analysis of a plate" href="ex_natural_frequency_plate.html" />
-    <link rel="prev" title="Linear buckling analysis of a column" href="ex_linear_buckling_column.html" />
+    <link rel="prev" title="Linear buckling analysis of a thin-walled column" href="ex_linear_buckling_thin_walled_column.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -363,6 +363,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="ex_linear_buckling_column.html">
     Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
   </a>
 </li>
 
@@ -836,6 +843,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="ex_linear_buckling_column.html">
     Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
   </a>
 </li>
 
@@ -1320,14 +1334,14 @@ for cyl in stacks:
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 cyl. ntheta elements    T_cr (Nm)      Fig. 13 rel. diff.     time
-Z11      80     1920      18775.3      16800.0      0.118       7s
-Z11     120     4560      17549.9      16800.0      0.045      20s
-Z11     160     8000      17162.8      16800.0      0.022      43s
-load multipliers of the finest mesh: [68.65123648 68.65123648 70.06778722 70.06778722 71.30042041 71.30042041]
-Z33      80     1920      10791.0       9200.0      0.173       7s
-Z33     120     4560       9882.6       9200.0      0.074      22s
-Z33     160     8000       9544.5       9200.0      0.037      46s
-load multipliers of the finest mesh: [38.17802953 38.17802953 38.39505825 38.39505825 39.35266953 39.35266953]
+Z11      80     1920      18756.5      16800.0      0.116       4s
+Z11     120     4560      17533.5      16800.0      0.044      11s
+Z11     160     8000      17147.2      16800.0      0.021      23s
+load multipliers of the finest mesh: [68.58865178 68.58865178 70.01949245 70.01949245 71.2105888  71.2105888 ]
+Z33      80     1920      10765.8       9200.0      0.170       3s
+Z33     120     4560       9861.2       9200.0      0.072      11s
+Z33     160     8000       9525.3       9200.0      0.035      24s
+load multipliers of the finest mesh: [38.10112391 38.10112391 38.31378258 38.31378258 39.27551114 39.27551114]
 </pre></div></div>
 </div>
 <p>The element converges from above, approximately as the square of the element size. Extrapolating with <span class="math notranslate nohighlight">\(T_{cr}(n_\theta) = T_\infty + c\, n_\theta^{-2}\)</span>, fitted to the two finest meshes:</p>
@@ -1363,8 +1377,8 @@ plt.show()
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 cyl.       T_inf (Nm)      Fig. 13 rel. diff.
-Z11           16665.2      16800.0     -0.008
-Z33            9109.8       9200.0     -0.010
+Z11           16650.5      16800.0     -0.009
+Z33            9093.4       9200.0     -0.012
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -1462,9 +1476,9 @@ for ntheta in NTHETA_ISOTROPIC:
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ntheta elements  N_xy,cr (N/m)        Batdorf rel. diff.     time
-    64     2560       613634.3       590764.7      0.039      10s
-    96     5760       595504.0       590764.7      0.008      35s
-   128    10240       589342.8       590764.7     -0.002      75s
+    64     2560       611539.4       590764.7      0.035       6s
+    96     5760       593537.2       590764.7      0.005      20s
+   128    10240       587418.8       590764.7     -0.006      43s
 </pre></div></div>
 </div>
 <p>Here <span class="math notranslate nohighlight">\(Z = 954\)</span>, and the element converges to slightly below the formula. The formula is a straight-line fit of Batdorf’s Galerkin solution of a Donnell-type equation: Table 1, p. 20, of the same report gives <span class="math notranslate nohighlight">\(k_s = 153.0\)</span> at <span class="math notranslate nohighlight">\(Z = 1000\)</span> in the second approximation, 1.2 % above the 151.2 of the straight line, so a difference of the order of 1 % is within the accuracy of the formula itself.</p>
@@ -1494,12 +1508,12 @@ ntheta elements  N_xy,cr (N/m)        Batdorf rel. diff.     time
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="ex_linear_buckling_column.html"
+       href="ex_linear_buckling_thin_walled_column.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Linear buckling analysis of a column</p>
+        <p class="prev-next-title">Linear buckling analysis of a thin-walled column</p>
       </div>
     </a>
     <a class="right-next"

@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1214,8 +1228,8 @@ displacement field with all rotations at zero is <span class="math notranslate n
 \times 10^{-2}\)</span> and <span class="math notranslate nohighlight">\(1 \times 10^{-3}\)</span> of that of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> at
 <span class="math notranslate nohighlight">\(\ell/h\)</span> of 1.25, 6.25 and 25, see
 <code class="docutils literal notranslate"><span class="pre">tests/test_transverse_shear_stiffness.py</span></code>. The geometric stiffness
-matrix works on the slopes of <span class="math notranslate nohighlight">\(w\)</span>, which is that subspace, and the
-buckling loads of thin shells are the most affected.</p>
+matrix works on the slopes of the translations, those of <span class="math notranslate nohighlight">\(w\)</span> being that
+subspace, and the buckling loads of thin shells are the most affected.</p>
 </section>
 <section id="zero-energy-modes">
 <h2>Zero-energy modes<a class="headerlink" href="#zero-energy-modes" title="Link to this heading">#</a></h2>

@@ -204,11 +204,13 @@ Geometric stiffness
 -------------------
 
 The membrane forces of :eq:`sh-KG` are integrated with two by two points,
-and the slopes of `w` are taken at the centroid, the single point of the
+and the slopes are taken at the centroid, the single point of the
 curvatures and of the transverse shear in ``KC0``, see
 :meth:`.Quad4R.update_KG`. The hourglass pattern `w = \xi \eta` then has no
 geometric stiffness, as it has no stiffness in ``KC0`` besides the
-stabilisation of the transverse shear; with the slopes at the two by two
+stabilisation of the transverse shear, and the same holds for the in-plane
+patterns `u = \xi \eta` and `v = \xi \eta`, whose stiffness in ``KC0`` is
+the hourglass control of the membrane; with the slopes at the two by two
 points, a linear buckling analysis could return a spurious mode of `w`
 alternating in sign from node to node, e.g. 41 % below the Mindlin
 solution of a simply supported square plate with `b/h = 10` and 16 by 16

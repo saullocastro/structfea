@@ -135,7 +135,9 @@ The matrices are:
   stiffness matrix of the geometrically non-linear analyses;
 - ``KG``, the geometric stiffness matrix `\boldsymbol{K}_G(\boldsymbol{u})`, from the stress
   resultants of the displacements in the probe, or, for the shells, of
-  given membrane stress resultants with ``update_KG_given_stress``; 36 of
+  given membrane stress resultants with ``update_KG_given_stress``; for the
+  shells it has the slopes of the three displacements, see
+  :doc:`shell_formulation`; 36 of
   the 180 entries of :class:`.Quad4` and :class:`.Quad4R` hold the
   eccentricity term of the rigid offsets of a warped element, on the
   rotations of each node, zero for a flat element, see

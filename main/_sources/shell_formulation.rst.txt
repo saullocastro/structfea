@@ -267,7 +267,7 @@ quadrature of each integral and in the drilling term:
       - Hughes-Brezzi term at the centroid
     * - ``KG``, ``KCNL``, non-linear forces
       - 2x2
-      - 2x2, slopes of `w` at the centroid
+      - 2x2, slopes at the centroid
       - constant (exact)
       - constant (exact)
 
@@ -371,7 +371,10 @@ forces `\{N_{xx}, N_{yy}, N_{xy}\} = \boldsymbol{A}
     \boldsymbol{G}_y^\top \boldsymbol{G}_x \right) \right) dA
 
 which involves only `w`, the displacement along the normal of the
-element, as in the Donnell theory. It is linear in the displacements,
+element, as in the Donnell theory. It is the matrix of ``update_KG`` with
+``inplane = 0``; the default adds the slopes of `u` and `v`, which
+``update_KCNL`` subtracts, see the next section. It is linear in the
+displacements,
 such that `(\boldsymbol{K}_{C0} + \lambda \boldsymbol{K}_G) \boldsymbol{u}
 = \boldsymbol{0}` is the linear buckling problem of a pre-buckling state
 multiplied by `\lambda`, see :doc:`eigenvalue_analyses`;
@@ -398,6 +401,142 @@ The von Kármán strains hold for moderate rotations. For large rotations,
 every shell element can be wrapped in the element-independent
 co-rotational formulation of :class:`.CorotationalShell`, see
 :doc:`nonlinear_analyses`.
+
+
+Geometric stiffness of the linear buckling
+------------------------------------------
+
+The stability of a loaded state needs the work of its stresses on the
+second-order strains of any small displacement, not only of a deflection
+along the normal of the facet. The second-order part of the Green-Lagrange
+membrane strains has the slopes of the three displacements, `\frac{1}{2}
+(u_{,a} u_{,b} + v_{,a} v_{,b} + w_{,a} w_{,b})` with `a, b` = `x, y`, and
+the geometric stiffness matrix of ``update_KG`` and
+``update_KG_given_stress`` is by default
+
+.. math::
+    :label: sh-KG-inplane
+
+    \boldsymbol{K}_G = \sum_{d = u, v, w} \int_A \left( N_{xx}
+    \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d + N_{yy}
+    \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d + N_{xy} \left(
+    \boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d + \boldsymbol{G}_y^{d\top}
+    \boldsymbol{G}_x^d \right) \right) dA
+
+with the rows `\boldsymbol{G}_x^d`, `\boldsymbol{G}_y^d` of the slopes of
+`d`. The three displacements have the same shape functions, such that the
+block of two nodes is one number times the identity, the same in every
+coordinate system. ``inplane = 0`` keeps `d = w` alone, :eq:`sh-KG`, the
+matrix of the versions up to 0.12.4.
+
+**What the terms of** `u` **and** `v` **change.** Where a mode moves the
+wall in its own plane, :eq:`sh-KG` misses that part of the work and gives a
+load that is too high. In a cylinder with `m` waves around, `v` is about
+`w/m`, and the load is too high by about `1 + 1/m^2`; a tube that buckles as
+a column, `m = 1`, moves half in its plane, and the factor is two. The
+lowest loads of simply supported members, under uniform axial stress if not
+stated otherwise, have the following ratios without and with the terms of
+`u` and `v` on converged meshes, see
+``tests/test_shells_KG_inplane.py``:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Member and mode
+      - ``inplane=0`` / ``inplane=1``
+    * - tube, `R/t` = 100, `L/R` = 50, column
+      - 2.01
+    * - square box, column
+      - 2.00
+    * - I-section, column about the weak axis
+      - 3.00
+    * - I-beam in uniform bending, lateral-torsional
+      - 4.0
+    * - channel, flexural-torsional
+      - 1.87
+    * - panel with blade stiffeners, stiffeners moving sideways
+      - 1.14
+    * - cylinder, `R/t` = 100, `L/R` = 2, five waves around
+      - 1.04
+    * - cruciform, torsion
+      - 1.00
+
+In a flat plate with `\boldsymbol{B} = \boldsymbol{0}` the problems for `w`
+and for `u`, `v` are separate, and the loads at which it buckles out of its
+plane do not change; nor does the torsional buckling of a cruciform column, in
+which every plate moves along its normal. With `\boldsymbol{B} \neq
+\boldsymbol{0}`, from an unsymmetric laminate or an offset of the reference
+surface, `u` and `v` take part in these modes and add to the work, and modes
+of a plate in its own plane change in any case.
+
+**The set is consistent.** For a small rigid turn `\boldsymbol{\theta}` the
+slopes are `\boldsymbol{\theta} \times \boldsymbol{e}_a`, and
+:eq:`sh-KG-inplane` gives `\boldsymbol{\theta} \times
+\boldsymbol{f}_a` at each node, with `\boldsymbol{f}_a = \int_A S_{a,b}
+N_{bc} \boldsymbol{e}_c \, dA` the nodal forces of the membrane state: the
+forces turn with the body, and a membrane state in equilibrium without
+loads gives none. :eq:`sh-KG` turns only their part along the normal.
+
+**What is not contained.** With the inextensible normal turned by
+`\boldsymbol{\theta} = \{r_x, r_y, r_z\}`, a point at the height `z` has
+the displacement `\boldsymbol{u}_0 + z (\boldsymbol{\psi} +
+\boldsymbol{\chi})`, with `\boldsymbol{\psi} = \boldsymbol{\theta} \times
+\boldsymbol{e}_3 = \{r_y, -r_x, 0\}` and `\boldsymbol{\chi} = \frac{1}{2}
+\boldsymbol{\theta} \times \boldsymbol{\psi} = \frac{1}{2} \{r_x r_z, r_y
+r_z, -(r_x^2 + r_y^2)\}` to second order. The second-order strains are
+
+.. math::
+    :label: sh-second-order
+
+    \begin{aligned}
+    \varepsilon_{ab}^{(2)} &= \frac{1}{2} \boldsymbol{u}_{0,a} \cdot
+    \boldsymbol{u}_{0,b} + \frac{z}{2} \left( \boldsymbol{u}_{0,a} \cdot
+    \boldsymbol{\psi}_{,b} + \boldsymbol{u}_{0,b} \cdot
+    \boldsymbol{\psi}_{,a} + \chi_{a,b} + \chi_{b,a} \right) +
+    \frac{z^2}{2} \boldsymbol{\psi}_{,a} \cdot \boldsymbol{\psi}_{,b} \\
+    \gamma_{a3}^{(2)} &= \boldsymbol{u}_{0,a} \cdot \boldsymbol{\psi} +
+    \chi_a
+    \end{aligned}
+
+(derived here). The membrane forces work on the first term, the moments
+`M_{ab}` on the second and the shear forces `Q_a` on `\gamma_{a3}^{(2)}`.
+In a buckle of length `\ell` the work of the moments, relative to that of
+the membrane forces, is of the order of `(\sigma_b/\sigma_m)(h/\ell)`, with
+`\sigma_b` and `\sigma_m` the bending and the membrane stress before
+buckling; that of the shear forces, `Q_a = M_{ab,b}`, is of the same order
+when the moments vary over `\ell`, and the last term is of the order of
+`(h/\ell)^2`. The terms of the moments and of the shear forces belong
+together, since equilibrium ties `Q_a` to `M_{ab}`, and they contain the
+drilling rotation. For a state carried by membrane forces they are as small
+as what a thin shell theory neglects, and the membrane set is complete
+without them. **They are not contained in** ``update_KG``, **and matter
+when the state before buckling is bending of the walls themselves**: for
+pure bending of a plate, `\boldsymbol{N} = \boldsymbol{0}` and ``KG`` is
+null. The in-plane displacements of the drilling rotations, the Allman
+enrichment of :class:`.Quad4` and :class:`.Tria3R`, are left out of the
+slopes as well; they vanish with the size of the elements.
+
+The co-rotational formulation contains all these terms, because the frame
+of each element turns all its nodal forces and moments. A linear
+buckling analysis with them takes ``KG = model.calc_kG(s*u0,
+NLgeom=True)/s`` of a :class:`.CorotationalModel` with
+``kinematics='corotational'``, with a factor ``s`` that makes the
+displacements negligible, e.g. `10^{-6}` of the size of the structure. On
+strips of the width 0.1 and the thickness 0.01, clamped at one end, with
+:class:`.Quad4`, with a dead load at the tip that bends them out of the plane
+of the walls, the lowest load of a quarter of a circular arch of radius 1 is
+4 % higher than with ``update_KG`` and the second one 21 % lower. For an
+L-shaped frame with sides of 1 the lowest load is 16 % lower, and **with the
+load reversed 4.7 times lower**: ``update_KG`` does not see a mode that is
+driven by the moments. The lateral buckling of the I-beam of the table is
+not such a case, because its walls carry the moment as membrane forces.
+
+**Follow-up.** The internal forces of the elements are those of the von
+Kármán strains, whose exact tangent has :eq:`sh-KG`. ``update_KCNL``
+therefore subtracts the terms of `u` and `v`, and ``KC0 + KCNL + KG`` is
+the same for both values of ``inplane``, which must be the same in the two
+methods. The co-rotational wrappers use ``inplane = 0``, since the frames
+that turn contain these terms already.
 
 
 Aerodynamic matrices of the piston theory

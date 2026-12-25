@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1178,6 +1192,17 @@ kept constant, e.g. the compressive load of a panel under a given shear
 load. A preload beyond its own buckling load makes the first matrix
 indefinite, which <a class="reference internal" href="solver_eigen.html#structfea.solver.eigen.linear_buckling" title="structfea.solver.eigen.linear_buckling"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_buckling()</span></code></a> reports, see
 <a class="reference internal" href="eigenvalue_solvers.html"><span class="doc">Eigenvalue solvers and their verification</span></a>.</p>
+<p><strong>Shells.</strong> The geometric stiffness matrix of the shells contains the work
+of the membrane forces on the slopes of the three displacements, and is thus
+valid for modes that move parts of the structure in their own plane: columns
+of thin walls, beams with flanges, stiffeners, long cylinders. Up to version 0.12.4 it had the
+slopes of the displacement along the normal alone, which gives loads that
+are too high for such modes, three times for an I-section about its weak
+axis and four times for the lateral buckling of an I-beam; <code class="docutils literal notranslate"><span class="pre">inplane=0</span></code> of <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> and <code class="docutils literal notranslate"><span class="pre">update_KG_given_stress</span></code>
+gives that matrix. The derivation, the factors and the terms that are not
+contained, those of the moments and of the shear forces before buckling, are
+in <a class="reference internal" href="shell_formulation.html"><span class="doc">Shell elements: kinematics and formulation</span></a>, section <em>Geometric stiffness of the linear
+buckling</em>.</p>
 <p><strong>Elements.</strong> The beams have <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> for the axial force of the
 pre-buckling state and take the slopes of their geometric stiffness
 matrices from the interpolations of the transverse displacements, such that
@@ -1198,7 +1223,12 @@ imperfections, has a limit load that is traced with the non-linear
 analyses of <a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a> and <a class="reference internal" href="arc_length_methods.html"><span class="doc">Arc-length methods</span></a>. A
 geometric stiffness matrix built at a converged non-linear state,
 <code class="docutils literal notranslate"><span class="pre">calc_kG(c,</span> <span class="pre">NLgeom=True)</span></code>, linearizes the stability about that state
-instead.</p>
+instead: the sum <code class="docutils literal notranslate"><span class="pre">calc_kC</span> <span class="pre">+</span> <span class="pre">calc_kG</span></code> is then the tangent stiffness matrix
+of the kinematics of the model, which for the von Kármán strains of the
+shells has no in-plane slopes, since <code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code> subtracts those of
+<code class="docutils literal notranslate"><span class="pre">update_KG</span></code>. Where the mode moves walls in their own plane, use
+<code class="docutils literal notranslate"><span class="pre">kinematics='corotational'</span></code> of <a class="reference internal" href="corotational.html#structfea.corotational.CorotationalModel" title="structfea.corotational.CorotationalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalModel</span></code></a>, whose tangent
+contains them.</p>
 </section>
 <section id="follower-loads-and-flutter">
 <h2>Follower loads and flutter<a class="headerlink" href="#follower-loads-and-flutter" title="Link to this heading">#</a></h2>
@@ -1232,7 +1262,8 @@ the generalized eigenvalue problem</p>
 <span class="pre">num_eigvalues=...)</span></code>, which returns the circular frequencies <span class="math notranslate nohighlight">\(\omega_n\)</span>, in
 rad/s with consistent units, in increasing order. <span class="math notranslate nohighlight">\(\boldsymbol{K}\)</span> is
 <span class="math notranslate nohighlight">\(\boldsymbol{K}_{C0}\)</span>, plus the geometric stiffness matrix of a pre-stress when it
-applies, e.g. <code class="docutils literal notranslate"><span class="pre">KC0uu</span> <span class="pre">+</span> <span class="pre">KGuu</span></code>: a compressive pre-stress lowers the
+applies, e.g. <code class="docutils literal notranslate"><span class="pre">KC0uu</span> <span class="pre">+</span> <span class="pre">KGuu</span></code>, for the shells with the slopes of the three
+displacements as in the linear buckling: a compressive pre-stress lowers the
 frequencies, and the lowest one vanishes at the critical load multiplier of
 <a class="reference internal" href="#equation-ev-buckling">(1)</a>, see <code class="docutils literal notranslate"><span class="pre">tests/test_solver_natural_frequency.py</span></code>. A
 pre-stress beyond the buckling load gives negative <span class="math notranslate nohighlight">\(\omega_n^2\)</span>, returned as

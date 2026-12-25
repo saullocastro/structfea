@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -835,6 +842,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
     Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
   </a>
 </li>
 
@@ -2125,7 +2139,7 @@ Applied Mechanics and Engineering, 110(3-4), 343-357, 1993.
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.tria3r.Tria3R.update_KCNL">
-<span class="sig-name descname"><span class="pre">update_KCNL</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KCNLv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KCNL" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KCNL</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KCNLv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KCNL" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for the nonlinear stiffness matrix KCNL</p>
 <p>The nonlinear stiffness matrix KCNL is the part of the
 tangent stiffness matrix, besides <a class="reference internal" href="#structfea.tria3r.Tria3R.update_KC0" title="structfea.tria3r.Tria3R.update_KC0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KC0()</span></code></a> and
@@ -2166,6 +2180,11 @@ read from.</p>
 <dt><strong>update_KCNLv_only</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">0</span></code> means that the row and column indices <code class="docutils literal notranslate"><span class="pre">KCNLr</span></code> and
 <code class="docutils literal notranslate"><span class="pre">KCNLc</span></code> should also be updated. Any other value will only update the
 stiffness matrix values <code class="docutils literal notranslate"><span class="pre">KCNLv</span></code>.</p>
+</dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The value given to <a class="reference internal" href="#structfea.tria3r.Tria3R.update_KG" title="structfea.tria3r.Tria3R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a>, default <code class="docutils literal notranslate"><span class="pre">1</span></code> in both
+methods. With <code class="docutils literal notranslate"><span class="pre">1</span></code> the terms of the in-plane slopes of
+<a class="reference internal" href="#structfea.tria3r.Tria3R.update_KG" title="structfea.tria3r.Tria3R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> are subtracted, see the Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> gives the
+terms of the von Kármán strains alone.</p>
 </dd>
 </dl>
 </dd>
@@ -2212,6 +2231,12 @@ which is what a linear buckling analysis needs. With it here,</p>
 <p>is the exact Jacobian of the internal forces of <a class="reference internal" href="#structfea.tria3r.Tria3R.update_fint" title="structfea.tria3r.Tria3R.update_fint"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_fint()</span></code></a> with
 <code class="docutils literal notranslate"><span class="pre">nonlinear=1</span></code>, and a Newton-Raphson iteration built on them converges
 quadratically. The quadrature of <a class="reference internal" href="#structfea.tria3r.Tria3R.update_KG" title="structfea.tria3r.Tria3R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> is used.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">1</span></code> the terms of <span class="math notranslate nohighlight">\(u_{,a} u_{,b} + v_{,a} v_{,b}\)</span> that
+<a class="reference internal" href="#structfea.tria3r.Tria3R.update_KG" title="structfea.tria3r.Tria3R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> adds for the linear strains are subtracted here,
+with the same quadrature. They belong to the stability of the
+pre-buckling state, not to the von Kármán strains of the internal
+forces: the sum <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span> <span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> is the same for both values of
+<code class="docutils literal notranslate"><span class="pre">inplane</span></code>, as long as the two methods receive the same one.</p>
 <p class="rubric">References</p>
 <div role="list" class="citation-list">
 <div class="citation" id="rb3878e9f8430-1" role="doc-biblioentry">
@@ -2225,7 +2250,7 @@ Chichester, 1991.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.tria3r.Tria3R.update_KG">
-<span class="sig-name descname"><span class="pre">update_KG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KG" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KG" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for geometric stiffness matrix KG</p>
 <p>The matrix is evaluated once, with no quadrature loop.</p>
 <p>Before this function is called, the probe <a class="reference internal" href="#structfea.tria3r.Tria3RProbe" title="structfea.tria3r.Tria3RProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3RProbe</span></code></a>
@@ -2263,6 +2288,12 @@ are read from.</p>
 and <code class="docutils literal notranslate"><span class="pre">KGc</span></code> are also updated. Any other value will only update the
 values <code class="docutils literal notranslate"><span class="pre">KGv</span></code>.</p>
 </dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">1</span></code> takes the slopes of the three displacements, see the
+Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> those of <span class="math notranslate nohighlight">\(w\)</span> alone, the matrix of the von Kármán strains
+and of the versions up to 0.12.4.
+Pass the same value to <a class="reference internal" href="#structfea.tria3r.Tria3R.update_KCNL" title="structfea.tria3r.Tria3R.update_KCNL"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KCNL()</span></code></a> for the exact tangent
+of the internal forces.</p>
+</dd>
 </dl>
 </dd>
 </dl>
@@ -2285,7 +2316,7 @@ nonlinear membrane strain is carried by <a class="reference internal" href="#str
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.tria3r.Tria3R.update_KG_given_stress">
-<span class="sig-name descname"><span class="pre">update_KG_given_stress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nyy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KG_given_stress" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KG_given_stress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nyy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.tria3r.Tria3R.update_KG_given_stress" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for geometric stiffness matrix KG</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -2324,23 +2355,42 @@ length.</p>
 and <code class="docutils literal notranslate"><span class="pre">KGc</span></code> are also updated. Any other value will only update the
 values <code class="docutils literal notranslate"><span class="pre">KGv</span></code>.</p>
 </dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">1</span></code> takes the slopes of the three displacements, see the
+Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> those of <span class="math notranslate nohighlight">\(w\)</span> alone, the matrix of the von Kármán strains
+and of the versions up to 0.12.4.</p>
+</dd>
 </dl>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The geometric stiffness is the Donnell one, involving only the
-gradient of the element-frame <span class="math notranslate nohighlight">\(w\)</span>,</p>
+<p>The geometric stiffness takes the gradients of the three element
+displacements,</p>
 <div class="math notranslate nohighlight">
-\[\boldsymbol{K}_G = A_e \left( N_{xx} \boldsymbol{G}_x^\top \boldsymbol{G}_x
-+ N_{yy} \boldsymbol{G}_y^\top \boldsymbol{G}_y
-+ N_{xy} (\boldsymbol{G}_x^\top \boldsymbol{G}_y
-+ \boldsymbol{G}_y^\top \boldsymbol{G}_x) \right)\]</div>
-<p>with <span class="math notranslate nohighlight">\(A_e\)</span> the element area and <span class="math notranslate nohighlight">\(\boldsymbol{G}_x\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{G}_y\)</span>
-the rows <code class="docutils literal notranslate"><span class="pre">Sw_x</span></code>, <code class="docutils literal notranslate"><span class="pre">Sw_y</span></code> of
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">_update_probe_BL_G()</span></code>, the element-frame <span class="math notranslate nohighlight">\(w\)</span> being obtained
-from the global translations with the element normal <span class="math notranslate nohighlight">\(\{T_{13},
-T_{23}, T_{33}\}\)</span>. The integrand is constant over the triangle, so the
-single evaluation is exact.</p>
+\[\boldsymbol{K}_G = A_e \sum_{d = u, v, w} \left(
+N_{xx} \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d
++ N_{yy} \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d
++ N_{xy} (\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d
++ \boldsymbol{G}_y^{d\top} \boldsymbol{G}_x^d) \right)\]</div>
+<p>with <span class="math notranslate nohighlight">\(A_e\)</span> the element area and <span class="math notranslate nohighlight">\(\boldsymbol{G}_x^d\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{G}_y^d\)</span> the rows of the slopes <span class="math notranslate nohighlight">\(d_{,x}\)</span> and <span class="math notranslate nohighlight">\(d_{,y}\)</span>,
+those of <span class="math notranslate nohighlight">\(w\)</span> being the rows <code class="docutils literal notranslate"><span class="pre">Sw_x</span></code>, <code class="docutils literal notranslate"><span class="pre">Sw_y</span></code> of
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">_update_probe_BL_G()</span></code>. The integrand is constant over the
+triangle, so the single evaluation is exact.</p>
+<p>The three displacements are those of the Green-Lagrange membrane
+strains, <span class="math notranslate nohighlight">\(\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+v_{,b} + w_{,a} w_{,b})/2\)</span>; they have the same slopes of the shape
+functions, such that the 3 by 3 block of two nodes is a scalar times
+the identity, in any coordinate system. With <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">0</span></code> only <span class="math notranslate nohighlight">\(d =
+w\)</span> is kept, the operator of the Donnell theory, and the block is the
+same scalar times <span class="math notranslate nohighlight">\(\boldsymbol{n} \boldsymbol{n}^\top\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{n}\)</span> the element normal. That matrix leaves out the
+work of the membrane forces on the displacements in the surface, and
+its buckling loads are too high when parts of the structure move in
+their own plane: twice the right load for a tube or a box that
+buckles as a column. The terms of the moments and of the transverse
+shear forces are not contained, nor those of the drilling rotations
+in the in-plane displacements, see the section on the geometric
+stiffness of the page on the formulation of the shells.</p>
 </dd></dl>
 
 <dl class="py method">

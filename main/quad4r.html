@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -835,6 +842,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
     Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
   </a>
 </li>
 
@@ -2494,7 +2508,7 @@ freedom, Computer Methods in Applied Mechanics and Engineering,
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.quad4r.Quad4R.update_KCNL">
-<span class="sig-name descname"><span class="pre">update_KCNL</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KCNLv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_membrane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_physical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KCNL" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KCNL</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KCNLv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KCNLv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_membrane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_physical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KCNL" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for the nonlinear stiffness matrix KCNL</p>
 <p>KCNL collects the terms of the tangent stiffness matrix of the
 geometrically nonlinear analysis with the von Kármán membrane strains
@@ -2533,6 +2547,11 @@ read from.</p>
 <dt><strong>update_KCNLv_only</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">0</span></code> means that the row and column indices <code class="docutils literal notranslate"><span class="pre">KCNLr</span></code> and
 <code class="docutils literal notranslate"><span class="pre">KCNLc</span></code> should also be updated. Any other value will only update the
 stiffness matrix values <code class="docutils literal notranslate"><span class="pre">KCNLv</span></code>.</p>
+</dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The value given to <a class="reference internal" href="#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a>, default <code class="docutils literal notranslate"><span class="pre">1</span></code> in both
+methods. With <code class="docutils literal notranslate"><span class="pre">1</span></code> the terms of the in-plane slopes of
+<a class="reference internal" href="#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> are subtracted, see the Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> gives the
+terms of the von Kármán strains alone.</p>
 </dd>
 <dt><strong>hgfactor_membrane, hgfactor_physical</strong><span class="classifier">double, optional</span></dt><dd><p>Read only with <code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">1</span></code> and a warped element, for the
 nodal forces of the eccentricity term of the rigid offsets, which
@@ -2584,6 +2603,12 @@ which is what a linear buckling analysis needs. With it here,</p>
 <p>is the exact Jacobian of the internal forces of <a class="reference internal" href="#structfea.quad4r.Quad4R.update_fint" title="structfea.quad4r.Quad4R.update_fint"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_fint()</span></code></a> with
 <code class="docutils literal notranslate"><span class="pre">nonlinear=1</span></code>, and a Newton-Raphson iteration built on them converges
 quadratically. The quadrature of <a class="reference internal" href="#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> is used.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">1</span></code> the terms of <span class="math notranslate nohighlight">\(u_{,a} u_{,b} + v_{,a} v_{,b}\)</span> that
+<a class="reference internal" href="#structfea.quad4r.Quad4R.update_KG" title="structfea.quad4r.Quad4R.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KG()</span></code></a> adds for the linear strains are subtracted here,
+with the same quadrature. They belong to the stability of the
+pre-buckling state, not to the von Kármán strains of the internal
+forces: the sum <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span> <span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> is the same for both values of
+<code class="docutils literal notranslate"><span class="pre">inplane</span></code>, as long as the two methods receive the same one.</p>
 <p>The linear part of the internal forces, <code class="docutils literal notranslate"><span class="pre">KC0*u</span></code>, keeps the
 quadratures of KC0, whereas the nonlinear terms of
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">_update_probe_finte_nonlinear()</span></code>, KCNL and KG use the
@@ -2653,10 +2678,10 @@ Chichester, 1991.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.quad4r.Quad4R.update_KG">
-<span class="sig-name descname"><span class="pre">update_KG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_membrane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_physical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KG" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KG</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ShellProp</span> <span class="pre">prop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_membrane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">hgfactor_physical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KG" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for geometric stiffness matrix KG</p>
 <p>The stress resultants are integrated with a two-point Gauss-Legendre
-quadrature in each direction and the slopes of <span class="math notranslate nohighlight">\(w\)</span> are taken at the
+quadrature in each direction and the slopes are taken at the
 centroid, see the Notes.</p>
 <p>Before this function is called, the probe <a class="reference internal" href="#structfea.quad4r.Quad4RProbe" title="structfea.quad4r.Quad4RProbe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4RProbe</span></code></a>
 attribute of the <a class="reference internal" href="#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> object must be updated using
@@ -2700,24 +2725,51 @@ eccentricity term, see the Notes, which should be those of
 be passed to <a class="reference internal" href="#structfea.quad4r.Quad4R.update_KCNL" title="structfea.quad4r.Quad4R.update_KCNL"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KCNL()</span></code></a> for the exact tangent of the
 von Kármán internal forces. Default <code class="docutils literal notranslate"><span class="pre">1.</span></code>.</p>
 </dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">1</span></code> takes the slopes of the three displacements, see the
+Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> those of <span class="math notranslate nohighlight">\(w\)</span> alone, the matrix of the von Kármán strains
+and of the versions up to 0.12.4.
+Pass the same value to <a class="reference internal" href="#structfea.quad4r.Quad4R.update_KCNL" title="structfea.quad4r.Quad4R.update_KCNL"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update_KCNL()</span></code></a> for the exact tangent
+of the internal forces.</p>
+</dd>
 </dl>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
 <p>The matrix is</p>
 <div class="math notranslate nohighlight">
-\[\boldsymbol{K}_G = \sum w_{ij} \det J \left( N_{xx} \boldsymbol{G}_x^\top
-\boldsymbol{G}_x + N_{yy} \boldsymbol{G}_y^\top \boldsymbol{G}_y
-+ N_{xy} (\boldsymbol{G}_x^\top \boldsymbol{G}_y
-+ \boldsymbol{G}_y^\top \boldsymbol{G}_x) \right)\]</div>
-<p>with <span class="math notranslate nohighlight">\(\boldsymbol{G}_x\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{G}_y\)</span> the rows of <span class="math notranslate nohighlight">\(w_{,x}\)</span>
-and <span class="math notranslate nohighlight">\(w_{,y}\)</span> at the centroid, see <code class="xref py py-meth docutils literal notranslate"><span class="pre">_update_probe_BL_G()</span></code>, <span class="math notranslate nohighlight">\(w\)</span> being the displacement along the
-element normal, i.e. the combination of the global translations with
-<code class="docutils literal notranslate"><span class="pre">r13,</span> <span class="pre">r23,</span> <span class="pre">r33</span></code>, and <span class="math notranslate nohighlight">\(\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
+\[\boldsymbol{K}_G = \sum w_{ij} \det J \sum_{d = u, v, w} \left(
+N_{xx} \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d
++ N_{yy} \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d
++ N_{xy} (\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d
++ \boldsymbol{G}_y^{d\top} \boldsymbol{G}_x^d) \right)\]</div>
+<p>with <span class="math notranslate nohighlight">\(\boldsymbol{G}_x^d\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{G}_y^d\)</span> the rows of the
+slopes <span class="math notranslate nohighlight">\(d_{,x}\)</span> and <span class="math notranslate nohighlight">\(d_{,y}\)</span> of the element displacement <span class="math notranslate nohighlight">\(d\)</span> at the
+centroid, those of <span class="math notranslate nohighlight">\(w\)</span> being the rows of
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">_update_probe_BL_G()</span></code>, and <span class="math notranslate nohighlight">\(\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
 + \boldsymbol{B} \boldsymbol{\kappa}\)</span> the stress resultants of the linear strains of the
 Notes of <a class="reference internal" href="#module-structfea.quad4r" title="structfea.quad4r"><code class="xref py py-mod docutils literal notranslate"><span class="pre">structfea.quad4r</span></code></a>. KG is linear in the displacements
 <code class="docutils literal notranslate"><span class="pre">ue</span></code>, such that <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span> <span class="pre">lambda*KG</span></code> gives the linear buckling problem
 for the load multiplier <code class="docutils literal notranslate"><span class="pre">lambda</span></code> of the pre-buckling state.</p>
+<p>The three displacements are those of the Green-Lagrange membrane
+strains, <span class="math notranslate nohighlight">\(\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+v_{,b} + w_{,a} w_{,b})/2\)</span>; they have the same slopes of the shape
+functions, such that the 3 by 3 block of two nodes is a scalar times
+the identity, in any coordinate system. With <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">0</span></code> only <span class="math notranslate nohighlight">\(d =
+w\)</span> is kept, the operator of the Donnell theory, and the block is the
+same scalar times <span class="math notranslate nohighlight">\(\boldsymbol{n} \boldsymbol{n}^\top\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{n}\)</span> the element normal. That matrix leaves out the
+work of the membrane forces on the displacements in the surface, and
+its buckling loads are too high when parts of the structure move in
+their own plane: twice the right load for a tube or a box that
+buckles as a column. The terms of the moments and of the transverse
+shear forces are not contained, nor those of the drilling rotations
+in the in-plane displacements, see the section on the geometric
+stiffness of the page on the formulation of the shells.</p>
+<p>The hourglass patterns <span class="math notranslate nohighlight">\(u = \xi \eta\)</span> and <span class="math notranslate nohighlight">\(v = \xi \eta\)</span> have no slope
+at the centroid either, whatever the shape of the element: they have
+no geometric stiffness, and the hourglass control of the membrane in
+KC0, small as it may be, cannot give spurious in-plane modes, see
+<code class="docutils literal notranslate"><span class="pre">tests/test_shells_KG_inplane.py</span></code>.</p>
 <p>The slopes are taken at the centroid, the single integration point of
 the transverse shear and of the curvatures in KC0, whereas the stress
 resultants are integrated with two points in each direction. The
@@ -2743,9 +2795,15 @@ of 10.0 % above the Mindlin solution with 8 by 8 elements, <span class="math not
 <code class="docutils literal notranslate"><span class="pre">tests/test_quad4r_geometric_hourglass.py</span></code>.</p>
 <p>Warped elements, <code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">1</span></code>, see the Notes of
 <a class="reference internal" href="#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a>: the stress resultants are those of the displacements
-<span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span> of the flat element, and the matrix
-above, which has no entries of the in-plane translations, is not
-changed by <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}\)</span>. The
+<span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span> of the flat element. The terms of
+<span class="math notranslate nohighlight">\(w\)</span> have no entries of the in-plane translations and are not changed
+by <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}\)</span>; those of
+<span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span> are taken with the translations of the nodes, without the
+offsets, whose terms would couple the translations to the rotations
+and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+its length and compressed, these terms would change the three lowest
+loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+with 12 by 2 and 0.01 % with 24 by 4. The
 rigid offsets add on the rotations of each node the eccentricity
 geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
 p. 2304, name without giving it (see the references of
@@ -2774,7 +2832,7 @@ and with <code class="docutils literal notranslate"><span class="pre">warp_offse
 
 <dl class="py method">
 <dt class="sig sig-object py" id="structfea.quad4r.Quad4R.update_KG_given_stress">
-<span class="sig-name descname"><span class="pre">update_KG_given_stress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nyy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KG_given_stress" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">update_KG_given_stress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nyy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span> <span class="pre">Nxy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double[</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:1]</span> <span class="pre">KGv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">update_KGv_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">inplane</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">void</span></span></span><a class="headerlink" href="#structfea.quad4r.Quad4R.update_KG_given_stress" title="Link to this definition">#</a></dt>
 <dd><p>Update sparse vectors for geometric stiffness matrix KG</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -2814,6 +2872,10 @@ length.</p>
 and <code class="docutils literal notranslate"><span class="pre">KGc</span></code> are also updated. Any other value will only update the
 values <code class="docutils literal notranslate"><span class="pre">KGv</span></code>.</p>
 </dd>
+<dt><strong>inplane</strong><span class="classifier">int, optional</span></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">1</span></code> takes the slopes of the three displacements, see the
+Notes; <code class="docutils literal notranslate"><span class="pre">0</span></code> those of <span class="math notranslate nohighlight">\(w\)</span> alone, the matrix of the von Kármán strains
+and of the versions up to 0.12.4.</p>
+</dd>
 </dl>
 </dd>
 </dl>
@@ -2825,9 +2887,15 @@ the slopes at the centroid, it is the element area times the
 integrand at the centroid.</p>
 <p>Warped elements, <code class="docutils literal notranslate"><span class="pre">warp_offsets</span> <span class="pre">=</span> <span class="pre">1</span></code>, see the Notes of
 <a class="reference internal" href="#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a>: the stress resultants are those of the displacements
-<span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span> of the flat element, and the matrix
-above, which has no entries of the in-plane translations, is not
-changed by <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}\)</span>. The
+<span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span> of the flat element. The terms of
+<span class="math notranslate nohighlight">\(w\)</span> have no entries of the in-plane translations and are not changed
+by <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}\)</span>; those of
+<span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span> are taken with the translations of the nodes, without the
+offsets, whose terms would couple the translations to the rotations
+and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+its length and compressed, these terms would change the three lowest
+loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+with 12 by 2 and 0.01 % with 24 by 4. The
 rigid offsets add on the rotations of each node the eccentricity
 geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
 p. 2304, name without giving it (see the references of

@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -835,6 +842,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_column.html">
     Linear buckling analysis of a column
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
   </a>
 </li>
 
@@ -1337,7 +1351,7 @@ stabilisation</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KG</span></code>, <code class="docutils literal notranslate"><span class="pre">KCNL</span></code>, non-linear forces</p></td>
 <td><p>2x2</p></td>
-<td><p>2x2, slopes of <span class="math notranslate nohighlight">\(w\)</span> at the centroid</p></td>
+<td><p>2x2, slopes at the centroid</p></td>
 <td><p>constant (exact)</p></td>
 <td><p>constant (exact)</p></td>
 </tr>
@@ -1427,7 +1441,10 @@ forces <span class="math notranslate nohighlight">\(\{N_{xx}, N_{yy}, N_{xy}\} =
 N_{xy} \left( \boldsymbol{G}_x^\top \boldsymbol{G}_y +
 \boldsymbol{G}_y^\top \boldsymbol{G}_x \right) \right) dA\]</div>
 <p>which involves only <span class="math notranslate nohighlight">\(w\)</span>, the displacement along the normal of the
-element, as in the Donnell theory. It is linear in the displacements,
+element, as in the Donnell theory. It is the matrix of <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> with
+<code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">0</span></code>; the default adds the slopes of <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, which
+<code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code> subtracts, see the next section. It is linear in the
+displacements,
 such that <span class="math notranslate nohighlight">\((\boldsymbol{K}_{C0} + \lambda \boldsymbol{K}_G) \boldsymbol{u}
 = \boldsymbol{0}\)</span> is the linear buckling problem of a pre-buckling state
 multiplied by <span class="math notranslate nohighlight">\(\lambda\)</span>, see <a class="reference internal" href="eigenvalue_analyses.html"><span class="doc">Linear buckling and natural frequencies</span></a>;
@@ -1454,6 +1471,138 @@ every shell element can be wrapped in the element-independent
 co-rotational formulation of <a class="reference internal" href="corotational.html#structfea.corotational.CorotationalShell" title="structfea.corotational.CorotationalShell"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalShell</span></code></a>, see
 <a class="reference internal" href="nonlinear_analyses.html"><span class="doc">Non-linear static analyses</span></a>.</p>
 </section>
+<section id="geometric-stiffness-of-the-linear-buckling">
+<h2>Geometric stiffness of the linear buckling<a class="headerlink" href="#geometric-stiffness-of-the-linear-buckling" title="Link to this heading">#</a></h2>
+<p>The stability of a loaded state needs the work of its stresses on the
+second-order strains of any small displacement, not only of a deflection
+along the normal of the facet. The second-order part of the Green-Lagrange
+membrane strains has the slopes of the three displacements, <span class="math notranslate nohighlight">\(\frac{1}{2}
+(u_{,a} u_{,b} + v_{,a} v_{,b} + w_{,a} w_{,b})\)</span> with <span class="math notranslate nohighlight">\(a, b\)</span> = <span class="math notranslate nohighlight">\(x, y\)</span>, and
+the geometric stiffness matrix of <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> and
+<code class="docutils literal notranslate"><span class="pre">update_KG_given_stress</span></code> is by default</p>
+<div class="math notranslate nohighlight" id="equation-sh-kg-inplane">
+<span class="eqno">(13)<a class="headerlink" href="#equation-sh-kg-inplane" title="Link to this equation">#</a></span>\[\boldsymbol{K}_G = \sum_{d = u, v, w} \int_A \left( N_{xx}
+\boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d + N_{yy}
+\boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d + N_{xy} \left(
+\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d + \boldsymbol{G}_y^{d\top}
+\boldsymbol{G}_x^d \right) \right) dA\]</div>
+<p>with the rows <span class="math notranslate nohighlight">\(\boldsymbol{G}_x^d\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{G}_y^d\)</span> of the slopes of
+<span class="math notranslate nohighlight">\(d\)</span>. The three displacements have the same shape functions, such that the
+block of two nodes is one number times the identity, the same in every
+coordinate system. <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">0</span></code> keeps <span class="math notranslate nohighlight">\(d = w\)</span> alone, <a class="reference internal" href="#equation-sh-kg">(12)</a>, the
+matrix of the versions up to 0.12.4.</p>
+<p><strong>What the terms of</strong> <span class="math notranslate nohighlight">\(u\)</span> <strong>and</strong> <span class="math notranslate nohighlight">\(v\)</span> <strong>change.</strong> Where a mode moves the
+wall in its own plane, <a class="reference internal" href="#equation-sh-kg">(12)</a> misses that part of the work and gives a
+load that is too high. In a cylinder with <span class="math notranslate nohighlight">\(m\)</span> waves around, <span class="math notranslate nohighlight">\(v\)</span> is about
+<span class="math notranslate nohighlight">\(w/m\)</span>, and the load is too high by about <span class="math notranslate nohighlight">\(1 + 1/m^2\)</span>; a tube that buckles as
+a column, <span class="math notranslate nohighlight">\(m = 1\)</span>, moves half in its plane, and the factor is two. The
+lowest loads of simply supported members, under uniform axial stress if not
+stated otherwise, have the following ratios without and with the terms of
+<span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span> on converged meshes, see
+<code class="docutils literal notranslate"><span class="pre">tests/test_shells_KG_inplane.py</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Member and mode</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">inplane=0</span></code> / <code class="docutils literal notranslate"><span class="pre">inplane=1</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>tube, <span class="math notranslate nohighlight">\(R/t\)</span> = 100, <span class="math notranslate nohighlight">\(L/R\)</span> = 50, column</p></td>
+<td><p>2.01</p></td>
+</tr>
+<tr class="row-odd"><td><p>square box, column</p></td>
+<td><p>2.00</p></td>
+</tr>
+<tr class="row-even"><td><p>I-section, column about the weak axis</p></td>
+<td><p>3.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>I-beam in uniform bending, lateral-torsional</p></td>
+<td><p>4.0</p></td>
+</tr>
+<tr class="row-even"><td><p>channel, flexural-torsional</p></td>
+<td><p>1.87</p></td>
+</tr>
+<tr class="row-odd"><td><p>panel with blade stiffeners, stiffeners moving sideways</p></td>
+<td><p>1.14</p></td>
+</tr>
+<tr class="row-even"><td><p>cylinder, <span class="math notranslate nohighlight">\(R/t\)</span> = 100, <span class="math notranslate nohighlight">\(L/R\)</span> = 2, five waves around</p></td>
+<td><p>1.04</p></td>
+</tr>
+<tr class="row-odd"><td><p>cruciform, torsion</p></td>
+<td><p>1.00</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In a flat plate with <span class="math notranslate nohighlight">\(\boldsymbol{B} = \boldsymbol{0}\)</span> the problems for <span class="math notranslate nohighlight">\(w\)</span>
+and for <span class="math notranslate nohighlight">\(u\)</span>, <span class="math notranslate nohighlight">\(v\)</span> are separate, and the loads at which it buckles out of its
+plane do not change; nor does the torsional buckling of a cruciform column, in
+which every plate moves along its normal. With <span class="math notranslate nohighlight">\(\boldsymbol{B} \neq
+\boldsymbol{0}\)</span>, from an unsymmetric laminate or an offset of the reference
+surface, <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span> take part in these modes and add to the work, and modes
+of a plate in its own plane change in any case.</p>
+<p><strong>The set is consistent.</strong> For a small rigid turn <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> the
+slopes are <span class="math notranslate nohighlight">\(\boldsymbol{\theta} \times \boldsymbol{e}_a\)</span>, and
+<a class="reference internal" href="#equation-sh-kg-inplane">(13)</a> gives <span class="math notranslate nohighlight">\(\boldsymbol{\theta} \times
+\boldsymbol{f}_a\)</span> at each node, with <span class="math notranslate nohighlight">\(\boldsymbol{f}_a = \int_A S_{a,b}
+N_{bc} \boldsymbol{e}_c \, dA\)</span> the nodal forces of the membrane state: the
+forces turn with the body, and a membrane state in equilibrium without
+loads gives none. <a class="reference internal" href="#equation-sh-kg">(12)</a> turns only their part along the normal.</p>
+<p><strong>What is not contained.</strong> With the inextensible normal turned by
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta} = \{r_x, r_y, r_z\}\)</span>, a point at the height <span class="math notranslate nohighlight">\(z\)</span> has
+the displacement <span class="math notranslate nohighlight">\(\boldsymbol{u}_0 + z (\boldsymbol{\psi} +
+\boldsymbol{\chi})\)</span>, with <span class="math notranslate nohighlight">\(\boldsymbol{\psi} = \boldsymbol{\theta} \times
+\boldsymbol{e}_3 = \{r_y, -r_x, 0\}\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\chi} = \frac{1}{2}
+\boldsymbol{\theta} \times \boldsymbol{\psi} = \frac{1}{2} \{r_x r_z, r_y
+r_z, -(r_x^2 + r_y^2)\}\)</span> to second order. The second-order strains are</p>
+<div class="math notranslate nohighlight" id="equation-sh-second-order">
+<span class="eqno">(14)<a class="headerlink" href="#equation-sh-second-order" title="Link to this equation">#</a></span>\[\begin{split}\begin{aligned}
+\varepsilon_{ab}^{(2)} &amp;= \frac{1}{2} \boldsymbol{u}_{0,a} \cdot
+\boldsymbol{u}_{0,b} + \frac{z}{2} \left( \boldsymbol{u}_{0,a} \cdot
+\boldsymbol{\psi}_{,b} + \boldsymbol{u}_{0,b} \cdot
+\boldsymbol{\psi}_{,a} + \chi_{a,b} + \chi_{b,a} \right) +
+\frac{z^2}{2} \boldsymbol{\psi}_{,a} \cdot \boldsymbol{\psi}_{,b} \\
+\gamma_{a3}^{(2)} &amp;= \boldsymbol{u}_{0,a} \cdot \boldsymbol{\psi} +
+\chi_a
+\end{aligned}\end{split}\]</div>
+<p>(derived here). The membrane forces work on the first term, the moments
+<span class="math notranslate nohighlight">\(M_{ab}\)</span> on the second and the shear forces <span class="math notranslate nohighlight">\(Q_a\)</span> on <span class="math notranslate nohighlight">\(\gamma_{a3}^{(2)}\)</span>.
+In a buckle of length <span class="math notranslate nohighlight">\(\ell\)</span> the work of the moments, relative to that of
+the membrane forces, is of the order of <span class="math notranslate nohighlight">\((\sigma_b/\sigma_m)(h/\ell)\)</span>, with
+<span class="math notranslate nohighlight">\(\sigma_b\)</span> and <span class="math notranslate nohighlight">\(\sigma_m\)</span> the bending and the membrane stress before
+buckling; that of the shear forces, <span class="math notranslate nohighlight">\(Q_a = M_{ab,b}\)</span>, is of the same order
+when the moments vary over <span class="math notranslate nohighlight">\(\ell\)</span>, and the last term is of the order of
+<span class="math notranslate nohighlight">\((h/\ell)^2\)</span>. The terms of the moments and of the shear forces belong
+together, since equilibrium ties <span class="math notranslate nohighlight">\(Q_a\)</span> to <span class="math notranslate nohighlight">\(M_{ab}\)</span>, and they contain the
+drilling rotation. For a state carried by membrane forces they are as small
+as what a thin shell theory neglects, and the membrane set is complete
+without them. <strong>They are not contained in</strong> <code class="docutils literal notranslate"><span class="pre">update_KG</span></code>, <strong>and matter
+when the state before buckling is bending of the walls themselves</strong>: for
+pure bending of a plate, <span class="math notranslate nohighlight">\(\boldsymbol{N} = \boldsymbol{0}\)</span> and <code class="docutils literal notranslate"><span class="pre">KG</span></code> is
+null. The in-plane displacements of the drilling rotations, the Allman
+enrichment of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> and <a class="reference internal" href="tria3r.html#structfea.tria3r.Tria3R" title="structfea.tria3r.Tria3R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tria3R</span></code></a>, are left out of the
+slopes as well; they vanish with the size of the elements.</p>
+<p>The co-rotational formulation contains all these terms, because the frame
+of each element turns all its nodal forces and moments. A linear
+buckling analysis with them takes <code class="docutils literal notranslate"><span class="pre">KG</span> <span class="pre">=</span> <span class="pre">model.calc_kG(s*u0,</span>
+<span class="pre">NLgeom=True)/s</span></code> of a <a class="reference internal" href="corotational.html#structfea.corotational.CorotationalModel" title="structfea.corotational.CorotationalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorotationalModel</span></code></a> with
+<code class="docutils literal notranslate"><span class="pre">kinematics='corotational'</span></code>, with a factor <code class="docutils literal notranslate"><span class="pre">s</span></code> that makes the
+displacements negligible, e.g. <span class="math notranslate nohighlight">\(10^{-6}\)</span> of the size of the structure. On
+strips of the width 0.1 and the thickness 0.01, clamped at one end, with
+<a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a>, with a dead load at the tip that bends them out of the plane
+of the walls, the lowest load of a quarter of a circular arch of radius 1 is
+4 % higher than with <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> and the second one 21 % lower. For an
+L-shaped frame with sides of 1 the lowest load is 16 % lower, and <strong>with the
+load reversed 4.7 times lower</strong>: <code class="docutils literal notranslate"><span class="pre">update_KG</span></code> does not see a mode that is
+driven by the moments. The lateral buckling of the I-beam of the table is
+not such a case, because its walls carry the moment as membrane forces.</p>
+<p><strong>Follow-up.</strong> The internal forces of the elements are those of the von
+Kármán strains, whose exact tangent has <a class="reference internal" href="#equation-sh-kg">(12)</a>. <code class="docutils literal notranslate"><span class="pre">update_KCNL</span></code>
+therefore subtracts the terms of <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, and <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span> <span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> is
+the same for both values of <code class="docutils literal notranslate"><span class="pre">inplane</span></code>, which must be the same in the two
+methods. The co-rotational wrappers use <code class="docutils literal notranslate"><span class="pre">inplane</span> <span class="pre">=</span> <span class="pre">0</span></code>, since the frames
+that turn contain these terms already.</p>
+</section>
 <section id="aerodynamic-matrices-of-the-piston-theory">
 <h2>Aerodynamic matrices of the piston theory<a class="headerlink" href="#aerodynamic-matrices-of-the-piston-theory" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a> and <a class="reference internal" href="quad4r.html#structfea.quad4r.Quad4R" title="structfea.quad4r.Quad4R"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4R</span></code></a> give the matrices of the aerodynamic
@@ -1462,7 +1611,7 @@ positive <span class="math notranslate nohighlight">\(X\)</span>. The linear pis
 (1963) for a cylinder, gives the load per unit area along the normal of
 the element</p>
 <div class="math notranslate nohighlight" id="equation-sh-piston">
-<span class="eqno">(13)<a class="headerlink" href="#equation-sh-piston" title="Link to this equation">#</a></span>\[q = -\beta \, w_{n,X} + \gamma \, w_n - \mu \, \dot{w}_n\]</div>
+<span class="eqno">(15)<a class="headerlink" href="#equation-sh-piston" title="Link to this equation">#</a></span>\[q = -\beta \, w_{n,X} + \gamma \, w_n - \mu \, \dot{w}_n\]</div>
 <p>with <span class="math notranslate nohighlight">\(w_n = T_{13} u + T_{23} v + T_{33} w\)</span> the displacement along the
 element normal written with the global translations, whatever the side of
 the element on which the flow is. With the bilinear functions
@@ -1470,7 +1619,7 @@ the element on which the flow is. With the bilinear functions
 <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KA_beta" title="structfea.quad4.Quad4.update_KA_beta"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KA_beta()</span></code></a>, <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KA_gamma" title="structfea.quad4.Quad4.update_KA_gamma"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KA_gamma()</span></code></a> and
 <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_CA" title="structfea.quad4.Quad4.update_CA"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_CA()</span></code></a> are</p>
 <div class="math notranslate nohighlight" id="equation-sh-piston-matrices">
-<span class="eqno">(14)<a class="headerlink" href="#equation-sh-piston-matrices" title="Link to this equation">#</a></span>\[\boldsymbol{K}_{A_\beta} = -\int_A \boldsymbol{S}^\top \left( T_{11}
+<span class="eqno">(16)<a class="headerlink" href="#equation-sh-piston-matrices" title="Link to this equation">#</a></span>\[\boldsymbol{K}_{A_\beta} = -\int_A \boldsymbol{S}^\top \left( T_{11}
 \boldsymbol{S}_{,x} + T_{12} \boldsymbol{S}_{,y} \right) dA, \qquad
 \boldsymbol{K}_{A_\gamma} = \int_A \boldsymbol{S}^\top \boldsymbol{S}
 \, dA, \qquad
@@ -1479,7 +1628,7 @@ the element on which the flow is. With the bilinear functions
 derivative along <span class="math notranslate nohighlight">\(X\)</span> projected on the element. The matrices contain no
 aerodynamic coefficient, and the equations of motion are</p>
 <div class="math notranslate nohighlight" id="equation-sh-flutter">
-<span class="eqno">(15)<a class="headerlink" href="#equation-sh-flutter" title="Link to this equation">#</a></span>\[\boldsymbol{M} \ddot{\boldsymbol{u}} - \mu \boldsymbol{C}_A
+<span class="eqno">(17)<a class="headerlink" href="#equation-sh-flutter" title="Link to this equation">#</a></span>\[\boldsymbol{M} \ddot{\boldsymbol{u}} - \mu \boldsymbol{C}_A
 \dot{\boldsymbol{u}} + \left( \boldsymbol{K} - \beta
 \boldsymbol{K}_{A_\beta} - \gamma \boldsymbol{K}_{A_\gamma} \right)
 \boldsymbol{u} = \boldsymbol{0}\]</div>
@@ -1602,6 +1751,7 @@ and Engineering, 110(3-4), 343-357, 1993.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpolation-and-element-matrices">Interpolation and element matrices</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shear-locking-and-spurious-modes">Shear locking and spurious modes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#geometrically-non-linear-terms">Geometrically non-linear terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#geometric-stiffness-of-the-linear-buckling">Geometric stiffness of the linear buckling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aerodynamic-matrices-of-the-piston-theory">Aerodynamic matrices of the piston theory</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits-of-validity">Limits of validity</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>

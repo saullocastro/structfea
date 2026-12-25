@@ -367,6 +367,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -840,6 +847,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_thin_walled_column.html">
+    Linear buckling analysis of a thin-walled column
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="notebooks/ex_linear_buckling_cylinder_torsion.html">
     Linear buckling analysis of a cylinder under torsion
   </a>
@@ -1146,7 +1160,7 @@ the element passes the membrane and bending patch tests. With
 (1977), whose two zero-energy modes make a strip one element wide
 too flexible in torsion, see the zero-energy modes in
 the Notes of <a class="reference internal" href="quad4.html#module-structfea.quad4" title="structfea.quad4"><code class="xref py py-mod docutils literal notranslate"><span class="pre">quad4</span></code></a>. The geometric stiffness takes the
-slopes of <span class="math notranslate nohighlight">\(w\)</span> at the two-by-two points by default, and at the
+slopes at the two-by-two points by default, and at the
 centroid with <code class="docutils literal notranslate"><span class="pre">shear_model</span> <span class="pre">=</span> <span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">centroid_slopes</span> <span class="pre">=</span> <span class="pre">1</span></code>, such
 that the hourglass mode of <span class="math notranslate nohighlight">\(w\)</span> is not a spurious buckling mode with
 either transverse shear, see <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KG" title="structfea.quad4.Quad4.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KG()</span></code></a>; the default
@@ -1250,9 +1264,10 @@ forces become <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \
 <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{f}\)</span> of the facet evaluated at
 <span class="math notranslate nohighlight">\(\boldsymbol{J} \boldsymbol{u}_e\)</span>, the geometric stiffness adds the
 eccentricity term <span class="math notranslate nohighlight">\(\boldsymbol{K}_E\)</span> of the offsets on the rotations of
-each node, which <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> subtracts, <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> being <span class="math notranslate nohighlight">\(\boldsymbol{J}^\top
-\boldsymbol{K}^f \boldsymbol{J} - \boldsymbol{K}_E\)</span> with
-<span class="math notranslate nohighlight">\(\boldsymbol{K}^f\)</span> the <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> of the facet, so that <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span>
+each node, which <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> subtracts, <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> being, with <code class="docutils literal notranslate"><span class="pre">inplane=0</span></code>,
+<span class="math notranslate nohighlight">\(\boldsymbol{J}^\top \boldsymbol{K}^f \boldsymbol{J} - \boldsymbol{K}_E\)</span>
+with <span class="math notranslate nohighlight">\(\boldsymbol{K}^f\)</span> the <code class="docutils literal notranslate"><span class="pre">KCNL</span></code> of the facet. The in-plane slopes of
+<code class="docutils literal notranslate"><span class="pre">KG</span></code> are those of the translations of the nodes, so that <code class="docutils literal notranslate"><span class="pre">KC0</span> <span class="pre">+</span>
 <span class="pre">KCNL</span> <span class="pre">+</span> <span class="pre">KG</span></code> remains the exact Jacobian of the von Kármán internal forces,
 and <code class="docutils literal notranslate"><span class="pre">KC0</span></code> annihilates the six rigid motions of the warped nodes, see the
 Notes of <a class="reference internal" href="quad4.html#structfea.quad4.Quad4" title="structfea.quad4.Quad4"><code class="xref py py-class docutils literal notranslate"><span class="pre">Quad4</span></code></a>, <a class="reference internal" href="quad4.html#structfea.quad4.Quad4.update_KG" title="structfea.quad4.Quad4.update_KG"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Quad4.update_KG()</span></code></a> and

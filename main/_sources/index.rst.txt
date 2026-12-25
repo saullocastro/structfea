@@ -108,6 +108,7 @@ Analyses and solvers
     notebooks/ex_beam_frame.nblink
     notebooks/ex_linear_buckling_plate.nblink
     notebooks/ex_linear_buckling_column.nblink
+    notebooks/ex_linear_buckling_thin_walled_column.nblink
     notebooks/ex_linear_buckling_cylinder_torsion.nblink
     notebooks/ex_natural_frequency_plate.nblink
     notebooks/ex_natural_frequency_cylinder.nblink
