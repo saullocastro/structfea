@@ -4451,6 +4451,11 @@ cdef class Tria3R:
             The default ``0`` means that the row and column indices ``KCNLr`` and
             ``KCNLc`` should also be updated. Any other value will only update the
             stiffness matrix values ``KCNLv``.
+        inplane : int, optional
+            The value given to :meth:`.update_KG`, default ``1`` in both
+            methods. With ``1`` the terms of the in-plane slopes of
+            :meth:`.update_KG` are subtracted, see the Notes; ``0`` gives the
+            terms of the von Kármán strains alone.
 
         Notes
         -----
@@ -4499,6 +4504,13 @@ cdef class Tria3R:
         is the exact Jacobian of the internal forces of :meth:`.update_fint` with
         ``nonlinear=1``, and a Newton-Raphson iteration built on them converges
         quadratically. The quadrature of :meth:`.update_KG` is used.
+
+        With ``inplane = 1`` the terms of `u_{,a} u_{,b} + v_{,a} v_{,b}` that
+        :meth:`.update_KG` adds for the linear strains are subtracted here,
+        with the same quadrature. They belong to the stability of the
+        pre-buckling state, not to the von Kármán strains of the internal
+        forces: the sum ``KC0 + KCNL + KG`` is the same for both values of
+        ``inplane``, as long as the two methods receive the same one.
 
         References
         ----------
@@ -4622,6 +4634,12 @@ cdef class Tria3R:
             The default ``0`` means that the row and column indices ``KGr``
             and ``KGc`` are also updated. Any other value will only update the
             values ``KGv``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
+            Pass the same value to :meth:`.update_KCNL` for the exact tangent
+            of the internal forces.
 
         Notes
         -----
@@ -5214,25 +5232,45 @@ cdef class Tria3R:
             The default ``0`` means that the row and column indices ``KGr``
             and ``KGc`` are also updated. Any other value will only update the
             values ``KGv``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
 
         Notes
         -----
-        The geometric stiffness is the Donnell one, involving only the
-        gradient of the element-frame `w`,
+        The geometric stiffness takes the gradients of the three element
+        displacements,
 
         .. math::
 
-            \boldsymbol{K}_G = A_e \left( N_{xx} \boldsymbol{G}_x^\top \boldsymbol{G}_x
-            + N_{yy} \boldsymbol{G}_y^\top \boldsymbol{G}_y
-            + N_{xy} (\boldsymbol{G}_x^\top \boldsymbol{G}_y
-            + \boldsymbol{G}_y^\top \boldsymbol{G}_x) \right)
+            \boldsymbol{K}_G = A_e \sum_{d = u, v, w} \left(
+            N_{xx} \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d
+            + N_{yy} \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d
+            + N_{xy} (\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d
+            + \boldsymbol{G}_y^{d\top} \boldsymbol{G}_x^d) \right)
 
-        with `A_e` the element area and `\boldsymbol{G}_x`, `\boldsymbol{G}_y`
-        the rows ``Sw_x``, ``Sw_y`` of
-        :meth:`._update_probe_BL_G`, the element-frame `w` being obtained
-        from the global translations with the element normal `\{T_{13},
-        T_{23}, T_{33}\}`. The integrand is constant over the triangle, so the
-        single evaluation is exact.
+        with `A_e` the element area and `\boldsymbol{G}_x^d`,
+        `\boldsymbol{G}_y^d` the rows of the slopes `d_{,x}` and `d_{,y}`,
+        those of `w` being the rows ``Sw_x``, ``Sw_y`` of
+        :meth:`._update_probe_BL_G`. The integrand is constant over the
+        triangle, so the single evaluation is exact.
+
+        The three displacements are those of the Green-Lagrange membrane
+        strains, `\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+        v_{,b} + w_{,a} w_{,b})/2`; they have the same slopes of the shape
+        functions, such that the 3 by 3 block of two nodes is a scalar times
+        the identity, in any coordinate system. With ``inplane = 0`` only `d =
+        w` is kept, the operator of the Donnell theory, and the block is the
+        same scalar times `\boldsymbol{n} \boldsymbol{n}^\top`,
+        `\boldsymbol{n}` the element normal. That matrix leaves out the
+        work of the membrane forces on the displacements in the surface, and
+        its buckling loads are too high when parts of the structure move in
+        their own plane: twice the right load for a tube or a box that
+        buckles as a column. The terms of the moments and of the transverse
+        shear forces are not contained, nor those of the drilling rotations
+        in the in-plane displacements, see the section on the geometric
+        stiffness of the page on the formulation of the shells.
 
         """
         cdef int c1, c2, c3, k

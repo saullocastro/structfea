@@ -164,10 +164,18 @@ for ind, val in np.ndenumerate(KG):
 print('KG_SPARSE_SIZE', KG_SPARSE_SIZE)
 print()
 print()
+# NOTE the products of the element normal are the factors t11 to t33 of
+#      update_KG: these products for the slopes of w alone, inplane = 0, or
+#      the identity for the slopes of the three displacements, inplane = 1
+FACTORS = [('r13**2', 't11'), ('r13*r23', 't12'), ('r13*r33', 't13'),
+           ('r23**2', 't22'), ('r23*r33', 't23'), ('r33**2', 't33')]
 for ind, val in np.ndenumerate(KG):
     if sympy.expand(val) == 0:
         continue
     print('        k += 1')
-    print('        KGv[k] +=', KG[ind])
+    code = str(KG[ind])
+    for product, factor in FACTORS:
+        code = code.replace(product, factor)
+    print('        KGv[k] +=', code)
 print()
 print()

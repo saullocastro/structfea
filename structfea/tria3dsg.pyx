@@ -1921,6 +1921,11 @@ cdef class Tria3DSG:
             Shell property.
         update_KCNLv_only : int, optional
             ``0``, the default, also fills ``KCNLr`` and ``KCNLc``.
+        inplane : int, optional
+            The value given to :meth:`.update_KG`, default ``1`` in both
+            methods. With ``1`` the terms of the in-plane slopes of
+            :meth:`.update_KG` are subtracted, see the Notes; ``0`` gives the
+            terms of the von Kármán strains alone.
 
         Notes
         -----
@@ -1970,6 +1975,13 @@ cdef class Tria3DSG:
         is the exact Jacobian of the internal forces of :meth:`.update_fint`
         with ``nonlinear=1``, and a Newton-Raphson iteration built on them
         converges quadratically.
+
+        With ``inplane = 1`` the terms of `u_{,a} u_{,b} + v_{,a} v_{,b}` that
+        :meth:`.update_KG` adds for the linear strains are subtracted here,
+        with the same quadrature. They belong to the stability of the
+        pre-buckling state, not to the von Kármán strains of the internal
+        forces: the sum ``KC0 + KCNL + KG`` is the same for both values of
+        ``inplane``, as long as the two methods receive the same one.
 
         .. note:: The transverse shear strains of first-order shear
             deformation theory carry no von Kármán terms, so the discrete
@@ -2049,9 +2061,8 @@ cdef class Tria3DSG:
 
         A constant membrane stress state `N_{xx}, N_{yy}, N_{xy}` is assumed
         within the element. The operator involves only the gradients of the
-        element-frame `w`, which are taken from the ``Sw_x, Sw_y`` rows of the
-        probe and turned into global translations with the third row of the
-        rotation matrix, so only the translational degrees-of-freedom appear.
+        three displacements, which are taken from the ``Sw_x, Sw_y`` rows of
+        the probe, so only the translational degrees-of-freedom appear.
 
         .. warning:: The stress resultants are in the **element** coordinate
             system, and for a triangle that is easy to get wrong. The
@@ -2093,23 +2104,44 @@ cdef class Tria3DSG:
             length.
         update_KGv_only : int, optional
             ``0``, the default, also fills ``KGr`` and ``KGc``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
 
         Notes
         -----
-        The operator is the Donnell one. With `S_{i,x}` and `S_{i,y}` the
-        constant derivatives of the shape functions, `A_e` the element area and
-        `\{T_{13}, T_{23}, T_{33}\}` the element normal in global coordinates,
-        the third column of `\boldsymbol{T}_{3\times 3}`, the entry of the global
-        translation `m` of node `i` and `n` of node `j` is
+        With `S_{i,x}` and `S_{i,y}` the constant derivatives of the shape
+        functions, `A_e` the element area and `\delta_{mn}` the Kronecker
+        delta, the entry of the global translation `m` of node `i` and `n` of
+        node `j` is
 
         .. math::
 
-            K_{G} = A_e T_{m3} T_{n3}
+            K_{G} = A_e \delta_{mn}
             \begin{bmatrix} S_{i,x} & S_{i,y} \end{bmatrix}
             \begin{bmatrix} N_{xx} & N_{xy} \\ N_{xy} & N_{yy} \end{bmatrix}
             \begin{bmatrix} S_{j,x} \\ S_{j,y} \end{bmatrix}
 
-        the integrand being constant over the triangle.
+        the integrand being constant over the triangle, and with ``inplane =
+        0`` the factor `T_{m3} T_{n3}` instead of `\delta_{mn}`, `\{T_{13},
+        T_{23}, T_{33}\}` being the element normal in global coordinates.
+
+        The three displacements are those of the Green-Lagrange membrane
+        strains, `\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+        v_{,b} + w_{,a} w_{,b})/2`; they have the same slopes of the shape
+        functions, such that the 3 by 3 block of two nodes is a scalar times
+        the identity, in any coordinate system. With ``inplane = 0`` only `d =
+        w` is kept, the operator of the Donnell theory, and the block is the
+        same scalar times `\boldsymbol{n} \boldsymbol{n}^\top`,
+        `\boldsymbol{n}` the element normal. That matrix leaves out the
+        work of the membrane forces on the displacements in the surface, and
+        its buckling loads are too high when parts of the structure move in
+        their own plane: twice the right load for a tube or a box that
+        buckles as a column. The terms of the moments and of the transverse
+        shear forces are not contained, nor those of the drilling rotations
+        in the in-plane displacements, see the section on the geometric
+        stiffness of the page on the formulation of the shells.
 
         A uniaxial state `N` along a global direction `\boldsymbol{d}` has to be
         rotated. With `\boldsymbol{T}_{3\times 3}` the transformation matrix of this
@@ -2229,6 +2261,12 @@ cdef class Tria3DSG:
             Shell property.
         update_KGv_only : int, optional
             ``0``, the default, also fills ``KGr`` and ``KGc``.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
+            Pass the same value to :meth:`.update_KCNL` for the exact tangent
+            of the internal forces.
 
         Notes
         -----

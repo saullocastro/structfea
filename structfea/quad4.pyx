@@ -256,8 +256,8 @@ solution, and +1.03 %, +1.61 % and +1.09 % with 40 by 12 elements, see
 elements, `h/\ell = 1.2`, +0.91 %, +1.49 % and +1.49 % above the Mindlin
 solution, see ``tests/test_quad4_geometric_hourglass.py``. The laminated
 cylinder of ``tests/test_quad4_linear_buckling_cylinder_displ.py``, with
-440 elements, gives -494.8 kN with the default and -590.0 kN with
-``centroid_slopes = 1``, both converging to about -279 kN.
+440 elements, gives -484.0 kN with the default and -573.1 kN with
+``centroid_slopes = 1``, both converging to about -277 kN.
 
 In the co-rotational frame of
 :class:`structfea.corotational.CorotationalShell` the transverse translations
@@ -3605,6 +3605,11 @@ cdef class Quad4:
             The default ``0`` means that the row and column indices ``KCNLr`` and
             ``KCNLc`` should also be updated. Any other value will only update the
             stiffness matrix values ``KCNLv``.
+        inplane : int, optional
+            The value given to :meth:`.update_KG`, default ``1`` in both
+            methods. With ``1`` the terms of the in-plane slopes of
+            :meth:`.update_KG` are subtracted, see the Notes; ``0`` gives the
+            terms of the von Kármán strains alone.
 
         Notes
         -----
@@ -3653,6 +3658,13 @@ cdef class Quad4:
         is the exact Jacobian of the internal forces of :meth:`.update_fint` with
         ``nonlinear=1``, and a Newton-Raphson iteration built on them converges
         quadratically. The quadrature of :meth:`.update_KG` is used.
+
+        With ``inplane = 1`` the terms of `u_{,a} u_{,b} + v_{,a} v_{,b}` that
+        :meth:`.update_KG` adds for the linear strains are subtracted here,
+        with the same quadrature. They belong to the stability of the
+        pre-buckling state, not to the von Kármán strains of the internal
+        forces: the sum ``KC0 + KCNL + KG`` is the same for both values of
+        ``inplane``, as long as the two methods receive the same one.
 
         The linear part of the internal forces, ``KC0*u``, keeps the
         quadratures of KC0, whereas the nonlinear terms of
@@ -3814,7 +3826,7 @@ cdef class Quad4:
         r"""Update sparse vectors for geometric stiffness matrix KG
 
         The stress resultants are integrated with a two-point Gauss-Legendre
-        quadrature in each direction, and the slopes of `w` are taken at the
+        quadrature in each direction, and the slopes are taken at the
         same points with ``shear_model != 0``, the default, and at the
         centroid with ``shear_model = 0`` or ``centroid_slopes != 0``, see
         the Notes.
@@ -3853,6 +3865,12 @@ cdef class Quad4:
         prop : :class:`.ShellProp` object
             Shell property object from where the stiffness and mass attributes
             are read from.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
+            Pass the same value to :meth:`.update_KCNL` for the exact tangent
+            of the internal forces.
 
         Notes
         -----
@@ -3860,17 +3878,16 @@ cdef class Quad4:
 
         .. math::
 
-            \boldsymbol{K}_G = \sum w_{ij} \det J \left( N_{xx} \boldsymbol{G}_x^\top
-            \boldsymbol{G}_x + N_{yy} \boldsymbol{G}_y^\top \boldsymbol{G}_y
-            + N_{xy} (\boldsymbol{G}_x^\top \boldsymbol{G}_y
-            + \boldsymbol{G}_y^\top \boldsymbol{G}_x) \right)
+            \boldsymbol{K}_G = \sum w_{ij} \det J \sum_{d = u, v, w} \left(
+            N_{xx} \boldsymbol{G}_x^{d\top} \boldsymbol{G}_x^d
+            + N_{yy} \boldsymbol{G}_y^{d\top} \boldsymbol{G}_y^d
+            + N_{xy} (\boldsymbol{G}_x^{d\top} \boldsymbol{G}_y^d
+            + \boldsymbol{G}_y^{d\top} \boldsymbol{G}_x^d) \right)
 
-        with `\boldsymbol{G}_x` and `\boldsymbol{G}_y` the rows of `w_{,x}`
-        and `w_{,y}`, at the integration point or at the centroid, see
-        :meth:`._update_probe_BL_G`, `w`
-        being the displacement along the
-        element normal, i.e. the combination of the global translations with
-        ``r13, r23, r33``, and `\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
+        with `\boldsymbol{G}_x^d` and `\boldsymbol{G}_y^d` the rows of the
+        slopes `d_{,x}` and `d_{,y}` of the element displacement `d`, at the
+        integration point or at the centroid, those of `w` being the rows of
+        :meth:`._update_probe_BL_G`, and `\{N_{xx}, N_{yy}, N_{xy}\}^\top = \boldsymbol{A} \boldsymbol{\epsilon}
         + \boldsymbol{B} \boldsymbol{\kappa}` the stress resultants of the linear strains of the
         Notes of :mod:`structfea.quad4`. For ``drilling_model=0`` the membrane
         strains include those of the drilling enrichment of
@@ -3879,6 +3896,22 @@ cdef class Quad4:
         is linear in the displacements ``ue``, such that ``KC0 + lambda*KG``
         gives the linear buckling problem for the load multiplier ``lambda``
         of the pre-buckling state.
+
+        The three displacements are those of the Green-Lagrange membrane
+        strains, `\epsilon_{ab} = (u_{a,b} + u_{b,a} + u_{,a} u_{,b} + v_{,a}
+        v_{,b} + w_{,a} w_{,b})/2`; they have the same slopes of the shape
+        functions, such that the 3 by 3 block of two nodes is a scalar times
+        the identity, in any coordinate system. With ``inplane = 0`` only `d =
+        w` is kept, the operator of the Donnell theory, and the block is the
+        same scalar times `\boldsymbol{n} \boldsymbol{n}^\top`,
+        `\boldsymbol{n}` the element normal. That matrix leaves out the
+        work of the membrane forces on the displacements in the surface, and
+        its buckling loads are too high when parts of the structure move in
+        their own plane: twice the right load for a tube or a box that
+        buckles as a column. The terms of the moments and of the transverse
+        shear forces are not contained, nor those of the drilling rotations
+        in the in-plane displacements, see the section on the geometric
+        stiffness of the page on the formulation of the shells.
 
         The slopes are taken at the two-by-two points with ``shear_model !=
         0``, the default, and at the centroid with ``shear_model = 0``, for
@@ -3915,9 +3948,15 @@ cdef class Quad4:
 
         Warped elements, ``warp_offsets = 1``, see the Notes of
         :class:`.Quad4`: the stress resultants are those of the displacements
-        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element, and the matrix
-        above, which has no entries of the in-plane translations, is not
-        changed by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`. The
+        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element. The terms of
+        `w` have no entries of the in-plane translations and are not changed
+        by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`; those of
+        `u` and `v` are taken with the translations of the nodes, without the
+        offsets, whose terms would couple the translations to the rotations
+        and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+        its length and compressed, these terms would change the three lowest
+        loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+        with 12 by 2 and 0.01 % with 24 by 4. The
         rigid offsets add on the rotations of each node the eccentricity
         geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
         p. 2304, name without giving it (see the references of
@@ -4926,21 +4965,31 @@ cdef class Quad4:
             1-D array of ``DOUBLE``, same size as ``KGr``. The values are
             added to the existing ones, with dimension of force per unit
             length.
+        inplane : int, optional
+            The default ``1`` takes the slopes of the three displacements, see the
+            Notes; ``0`` those of `w` alone, the matrix of the von Kármán strains
+            and of the versions up to 0.12.4.
 
         Notes
         -----
         The matrix is the one of :meth:`.update_KG`, with the given constant
         stress resultants ``Nxx, Nyy, Nxy`` instead of the ones computed from
-        the displacements of the probe. With constant stress resultants and
-        the slopes at the centroid, it is the element area times the
-        integrand at the centroid; with the slopes at the two-by-two points,
-        the two-by-two quadrature of the integrand.
+        the displacements of the probe, and the same ``inplane``. With constant
+        stress resultants and the slopes at the centroid, it is the element
+        area times the integrand at the centroid; with the slopes at the
+        two-by-two points, the two-by-two quadrature of the integrand.
 
         Warped elements, ``warp_offsets = 1``, see the Notes of
         :class:`.Quad4`: the stress resultants are those of the displacements
-        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element, and the matrix
-        above, which has no entries of the in-plane translations, is not
-        changed by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`. The
+        `\boldsymbol{J} \boldsymbol{u}_e` of the flat element. The terms of
+        `w` have no entries of the in-plane translations and are not changed
+        by `\boldsymbol{J}^\top \boldsymbol{K}_G \boldsymbol{J}`; those of
+        `u` and `v` are taken with the translations of the nodes, without the
+        offsets, whose terms would couple the translations to the rotations
+        and need 576 entries instead of 180. On a strip twisted by 90 degrees over
+        its length and compressed, these terms would change the three lowest
+        loads by at most 0.6 % with 6 by 1 elements, warp ratio 0.045, 0.2 %
+        with 12 by 2 and 0.01 % with 24 by 4. The
         rigid offsets add on the rotations of each node the eccentricity
         geometric stiffness, which Felippa and Haugen (2005), Section 5.1,
         p. 2304, name without giving it (see the references of
