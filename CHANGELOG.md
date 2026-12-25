@@ -78,6 +78,12 @@
 - New notebook `ex_linear_buckling_thin_walled_column.ipynb`, an I-section
   with both matrices; `ex_linear_buckling_cylinder_torsion.ipynb` executed
   again.
+- Every release, from the next one on, has its own pages, for example
+  https://saullocastro.github.io/structfea/0.12.4/, and the branch main has
+  https://saullocastro.github.io/structfea/main/, built after every push. A
+  menu at the top of the pages changes the version. The address without a
+  version leads to the latest release, and so do the old addresses of single
+  pages. See `doc/deploy.py`.
 
 ## 0.12.4 (2026-12-01)
 

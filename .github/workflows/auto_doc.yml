@@ -1,9 +1,28 @@
 name: auto-doc
 
+# Builds the documentation of the branch main after every push, and that of a
+# release after its tag. Each has its own folder on the branch gh-pages, see
+# doc/deploy.py. In pull requests the documentation is only built.
+
 on:
   push:
+    branches:
+      - main
     tags:
       - '*.*.*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# a newer push to main replaces the run of an older one; tags are not affected
+concurrency:
+  group: auto-doc-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOC_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
 
 jobs:
   build-and-deploy:
@@ -30,7 +49,9 @@ jobs:
         cd doc
         make html
     - name: Deploying documentation
-      uses: JamesIves/github-pages-deploy-action@v4.8.0
-      with:
-        branch: gh-pages # The branch the action should deploy to.
-        folder: ./doc/build/html # The folder the action should deploy.
+      if: github.event_name != 'pull_request' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
+      # NOTE --first: the pages that were at the root of the site, before
+      #      there was one folder for each version, belong to 0.12.4
+      run: |
+        python doc/deploy.py doc/build/html "$DOC_VERSION" --first 0.12.4 \
+            --base https://saullocastro.github.io/structfea/

@@ -72,6 +72,18 @@ plot_formats = [('png', 150)]
 #html_theme = 'default'
 html_theme = 'pydata_sphinx_theme'
 
+# Every release and the branch main have their own pages, see doc/deploy.py. The workflow says which ones are built.
+doc_version = os.environ.get('DOC_VERSION', 'main')
+if doc_version == 'main':
+    release = 'dev'                             # shows a note with a link to the latest release
+html_title = 'structfea ' + doc_version
+html_theme_options = {
+    'switcher': {'json_url': 'https://saullocastro.github.io/structfea/versions.json', 'version_match': doc_version},
+    'check_switcher': False,                    # the building of pages must not depend on the site
+    'navbar_end': ['version-switcher', 'theme-switcher', 'navbar-icon-links'],
+    'show_version_warning_banner': True,
+}
+
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
