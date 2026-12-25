@@ -67,8 +67,8 @@ def test_linear_buckling_cylinder(mode=0, plot_pyvista=False, refinement=1):
              8        320     32640                      -283.2    942 s
         extrapolated                    -276.9  -278.8   -278.9
 
-    With ``centroid_slopes = 1`` and the default ``inplane = 1`` rows 1 and 2
-    are -573.1 and -347.5 kN. The other values of this docstring were measured
+    With ``centroid_slopes = 1`` and the default ``inplane = 1`` rows 1, 2 and
+    4 are -573.1, -347.5 and -294.9 kN. The other values of this docstring were measured
     with ``inplane = 0``.
 
     With ``shear_model = 0`` row 1 is -590.3 kN, 0.05 per cent more than

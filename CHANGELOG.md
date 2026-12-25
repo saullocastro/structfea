@@ -1,5 +1,83 @@
 # Changelog
 
+## Unreleased
+
+### Behaviour change: linear buckling loads of the shells, in-plane slopes in `KG`
+
+- **Linear buckling loads computed with `Quad4`, `Quad4R`, `Tria3R` and
+  `Tria3DSG` change, and nearly always fall.** `update_KG` and
+  `update_KG_given_stress` contained the work of the membrane forces on the
+  slopes of the displacement along the normal of the element alone, and now
+  contain that on the slopes of the three displacements, `N_ab (u,a u,b +
+  v,a v,b + w,a w,b)`. The old loads were too high wherever the buckling
+  mode moves walls in their own plane, and nothing in the results showed it.
+  Loads and margins of such structures computed with earlier versions should
+  be computed again.
+- By how much, old load divided by new load, on converged meshes:
+  - tube or box that buckles as a column: 2.0;
+  - I-section that buckles about its weak axis: 3.0;
+  - I-beam in bending, lateral-torsional buckling: 4.0 in the test;
+  - channel, flexural-torsional buckling: 1.87;
+  - panel with blade stiffeners that move sideways: 1.14;
+  - cylinder under axial load with `m` waves around: about `1 + 1/m^2`,
+    1.04 for five waves with R/t = 100;
+  - cylinders under torsion of the tests, five waves or more: 1.001 to
+    1.003;
+  - flat plates that buckle out of their plane and cruciform columns in
+    torsion: 1, no change.
+- Frequencies and stability under preload with `KC0 + KG` change in the same
+  way: under compression they fall, under tension they rise.
+- **To get the old values**, pass `inplane=0` to `update_KG` and
+  `update_KG_given_stress`, which gives the old matrix bit for bit. The new
+  keyword is the last argument, and the sizes and the index arrays of the
+  sparse matrices are the same: no code has to change.
+- Geometrically non-linear analyses do not change. The internal forces are
+  those of the von Kármán strains, and `update_KCNL` subtracts the new terms
+  of `update_KG`, such that `KC0 + KCNL + KG` is still their exact tangent.
+  **Code that calls one of the two with `inplane=0` must call the other with
+  the same value**; code that used `KG` of a von Kármán state without `KCNL`
+  sees the new terms. The co-rotational wrappers keep the old matrix in the
+  frames that turn, which contain these terms already.
+- Not contained: the work of the moments and of the shear forces of the state
+  before buckling. It is negligible for a state of membrane forces, the
+  bending of I-beams by their flanges included, and matters where the walls
+  themselves bend before buckling: the loads of a strip-like arch and of an
+  L-shaped strip frame are up to 21 per cent too high in one direction of the
+  load and, for the frame, 4.7 times too high in the other. This was so before
+  as well. `calc_kG` of a `CorotationalModel` with
+  `kinematics='corotational'` contains these terms, see the page on the shell
+  formulation.
+- The assembly of `KG` takes at most 5 per cent longer, that of `KCNL` 2 per
+  cent.
+
+### Tests
+
+- New `tests/test_shells_KG_inplane.py`: columns, an I-beam in bending,
+  a stiffened panel, tubes and cylinders against closed formulas and against
+  two independent solutions, Fourier series and the finite strips of
+  `tests/finite_strips.py`; rigid turn, tangent, convergence of Newton's
+  method and hourglass patterns, on distorted meshes as well.
+- Pre-determined values that came from the old matrix, now `inplane=0`:
+  - `test_quad4_linear_buckling_cylinder_Nxy.py`: Z11 18775.3 to 18756.5 Nm
+    and Z33 10791.0 to 10765.8 Nm, with `refinement=2` 17162.8 to 17147.2 and
+    9544.5 to 9525.3 Nm; isotropic 613634.3 to 611539.4 N/m, with
+    `refinement=2` 589342.8 to 587418.8 N/m;
+  - `test_quad4r_linear_buckling_cylinder_Nxy.py`: Z11 18864.8 to 18846.0 Nm
+    and Z33 10883.3 to 10858.1 Nm, with `refinement=2` 17183.0 to 17167.3 and
+    9569.9 to 9550.6 Nm; isotropic 615541.7 to 613451.3 N/m, with
+    `refinement=2` 589793.7 to 587870.8 N/m;
+  - `test_quad4_linear_buckling_cylinder_displ.py`: 494.8 to 484.0 kN.
+- `test_quad_warp_offsets.py` compares `KG` and `KCNL` of the flat element
+  one by one with `inplane=0`, and their sum with the default.
+
+### Documentation
+
+- Section "Geometric stiffness of the linear buckling" of the page on the
+  shell formulation: derivation, what is contained and what is not.
+- New notebook `ex_linear_buckling_thin_walled_column.ipynb`, an I-section
+  with both matrices; `ex_linear_buckling_cylinder_torsion.ipynb` executed
+  again.
+
 ## 0.12.4 (2026-12-01)
 
 The package and the repository are renamed from pyfe3d to structfea.

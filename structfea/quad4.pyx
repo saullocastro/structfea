@@ -198,8 +198,9 @@ trapezoidal and parallelogram meshes instead of 377, 110 and 138, against
 The geometric stiffness matrix of :meth:`.Quad4.update_KG` and
 :meth:`.Quad4.update_KG_given_stress`, and the geometrically nonlinear terms
 of :meth:`.Quad4.update_KCNL` and of the internal forces, integrate the
-membrane stress resultants with two-by-two quadrature. The slopes `w_{,x}`
-and `w_{,y}` depend on ``shear_model``:
+membrane stress resultants with two-by-two quadrature. The points of the
+slopes, those of `w` and, in the linear buckling, those of `u` and `v`,
+depend on ``shear_model``:
 
 - with the default ``shear_model = 1``, the MITC4 transverse shear, they
   are taken at the two-by-two points, the full quadrature of the geometric
@@ -1578,7 +1579,7 @@ cdef class Quad4:
         also selects where the slopes of `w` of the geometric
         terms are taken, see ``centroid_slopes``.
     centroid_slopes, : int
-        Slopes `w_{,x}` and `w_{,y}` of the geometric stiffness of
+        Slopes of the displacements in the geometric stiffness of
         :meth:`.update_KG` and :meth:`.update_KG_given_stress`, of
         :meth:`.update_KCNL` and of the von Kármán terms of the internal
         forces, see the Notes of :meth:`.update_KG`. The default ``0`` takes
@@ -4934,7 +4935,7 @@ cdef class Quad4:
         .. note:: A constant stress state is assumed within the element,
                   according to the given values of `N_{xx}, N_{yy}, N_{xy}`.
 
-        The slopes of `w` are taken at the two-by-two points with
+        The slopes are taken at the two-by-two points with
         ``shear_model != 0`` and at the centroid with ``shear_model = 0`` or
         ``centroid_slopes != 0``, see the Notes of :meth:`.update_KG`.
 

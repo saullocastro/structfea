@@ -59,7 +59,10 @@ derivatives of the strains. The elements group the terms as their ``update_*`` m
 - ``KCNL``, of ``update_KCNL``, is `\boldsymbol{K}_{CNL} + \boldsymbol{K}_{GNL}`;
 - ``KG``, of ``update_KG``, is `\boldsymbol{K}_G`, which is linear in
   `\boldsymbol{u}` and therefore scales with the load multiplier of the linear
-  buckling analysis, see :doc:`eigenvalue_analyses`;
+  buckling analysis, see :doc:`eigenvalue_analyses`; that of the shells
+  also has the slopes of the in-plane displacements, which the linear
+  buckling needs and the von Kármán strains do not have, and ``KCNL``
+  subtracts them, see :doc:`shell_formulation`;
 - ``fint``, of ``update_fint(..., nonlinear=1)``, is `\boldsymbol{F}_{int}`.
 
 Their sum ``KC0 + KCNL + KG`` is the exact derivative of ``fint`` for every

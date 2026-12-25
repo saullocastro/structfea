@@ -4,12 +4,12 @@ displacements
 ``update_KG`` and ``update_KG_given_stress`` of the four shell elements with
 the default ``inplane=1`` are checked on one element (blocks, rigid turn,
 tangent of the internal forces, hourglass patterns), and the lowest buckling
-loads of tubes, box, I-, cruciform and channel columns, a stiffened panel, a
-flat panel and a plate that buckles in its own plane are compared with closed
-formulas and with two independent solutions, trigonometric functions for the
-cylinders and the finite strips of ``tests/finite_strips.py``. ``inplane=0``
-gives the matrix of the versions up to 0.12.4, and the wrong loads that go
-with it.
+loads of tubes, box, I-, cruciform and channel columns, an I-beam in bending,
+a stiffened panel, a flat panel and a plate that buckles in its own plane are
+compared with closed formulas and with two independent solutions,
+trigonometric functions for the cylinders and the finite strips of
+``tests/finite_strips.py``. ``inplane=0`` gives the matrix of the versions up
+to 0.12.4, and the wrong loads that go with it.
 
 Notes
 -----
@@ -275,6 +275,53 @@ def test_members_under_axial_stress(name, element, num_width, num_length,
                  / strips(name, inplane=bool(inplane)))
         print(name, element, num_width, num_length, inplane, ratio)
         assert np.isclose(ratio, 1, rtol=rtol)
+
+
+def test_lateral_buckling_of_a_beam():
+    r"""Lateral-torsional buckling of a simply supported I-beam in uniform
+    bending, whose compressed flange moves in its own plane, against the
+    classical moment; with ``inplane=0`` the load is four times too high
+
+    Measured ratios to the classical moment::
+
+        elements per plate  2x24    4x48    8x96    extrapolated
+        inplane=1           1.0721  1.0146  1.0006  0.996
+        inplane=0           5.3549  4.2567  4.0446  3.97
+
+    Notes
+    -----
+    `M = \frac{\pi}{L} \sqrt{E I_z G J (1 + \pi^2 E I_w/(G J L^2))}`, with the
+    warping constant `I_w = I_z h^2/4`, Timoshenko and Gere (1961), Chapter 6.
+    The moment before buckling is carried by the membrane forces of the
+    flanges and of the web, `\sigma = -M z/I_y`.
+    """
+    b, h, t, L = .5, 1., .02, 15.
+    corners = [(-b/2, -h/2), (0, -h/2), (b/2, -h/2),
+               (-b/2, h/2), (0, h/2), (b/2, h/2)]
+    plates = [(0, 1, t), (1, 2, t), (3, 4, t), (4, 5, t), (1, 4, t)]
+    G = E/(2*(1 + NU))
+    Iz = 2*t*b**3/12
+    Iy = 2*b*t*h**2/4 + t*h**3/12
+    J = (2*b + h)*t**3/3
+    Iw = Iz*h**2/4
+    M = np.pi/L*np.sqrt(E*Iz*G*J*(1 + np.pi**2*E*Iw/(G*J*L**2)))
+    X, quads, thickness = member(corners, plates, L, 4, 48)
+    model = Model('Quad4', X, quads, thickness)
+    for inplane, exact, rtol in ((1, 1., 0.02), (0, 4.257, 1e-3)):
+        size = model.data.KG_SPARSE_SIZE*len(model.elems)
+        r, c = np.zeros((2, size), dtype=INT)
+        v = np.zeros(size, dtype=DOUBLE)
+        for (elem, prop), nodes in zip(model.elems, quads):
+            elem.update_probe_xe(model.x)
+            Nx = -X[list(nodes), 2].mean()/Iy*prop.h
+            a = elem.r11, elem.r12
+            elem.update_KG_given_stress(Nx*a[0]**2, Nx*a[1]**2, Nx*a[0]*a[1],
+                                        r, c, v, inplane=inplane)
+        KG = coo_matrix((v, (r, c)), shape=(model.N, model.N)).tocsc()
+        # NOTE the section is symmetric, both signs of the moment buckle
+        load = np.abs(model.buckling(supported_ends(X, L), KG)).min()
+        print(inplane, load/M)
+        assert np.isclose(load/M, exact, rtol=rtol)
 
 
 def cylinder_stress(R, t, L, m, n=1, inplane=True):
