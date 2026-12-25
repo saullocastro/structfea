@@ -2216,10 +2216,12 @@ class _CorotationalElement(object):
             fbar = np.array(p.finte, copy=True)
             if not tangent:
                 return fbar
+            # NOTE the turn of the CR frame contains the in-plane slopes
+            kw = {'inplane': 0} if type(e) in _SHELLS else {}
             KCNL = self._dense('KCNL', lambda r, c, v: e.update_KCNL(
-                r, c, v, self.prop), e)
+                r, c, v, self.prop, **kw), e)
             KG = self._dense('KG', lambda r, c, v: e.update_KG(
-                r, c, v, self.prop), e)
+                r, c, v, self.prop, **kw), e)
             return fbar, self.Ke + KCNL, KG
         return self._in_local_frame(func, ue=d)
 

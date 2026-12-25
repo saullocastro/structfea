@@ -1758,7 +1758,8 @@ cdef class Tria3DSG:
                         fint[c[node_i] + 3 + m] += (
                             r[m][i]*finte[DOF*node_i + 3 + i])
 
-    cdef void _update_probe_KCNLve(Tria3DSG self, ShellProp prop) noexcept nogil:
+    cdef void _update_probe_KCNLve(Tria3DSG self, ShellProp prop,
+                                   int inplane) noexcept nogil:
         r"""Update the probe values of the nonlinear stiffness matrix
 
         The attribute ``KCNLve`` of the :class:`.Tria3DSGProbe` is updated
@@ -1778,6 +1779,8 @@ cdef class Tria3DSG:
         cdef double Ae[9]
         cdef double Be[9]
         cdef double NNL[3]
+        cdef double N[3]
+        cdef double Sij
         # NOTE products stored row by row, with 3 rows and 18 columns
         cdef double ABL[54]
         cdef double BNL[54]
@@ -1857,12 +1860,30 @@ cdef class Tria3DSG:
                     + Sw_y[i]*(NNL[2]*Sw_x[j] + NNL[1]*Sw_y[j])
                 )
 
+        # NOTE minus the terms of the in-plane slopes that update_KG adds for
+        #      the linear strains, see the Notes of update_KCNL
+        if inplane:
+            for a in range(3):
+                N[a] = 0.
+                for i in range(18):
+                    N[a] += ABL[18*a + i]*ue[i]
+            for i in range(NUM_NODES):
+                for j in range(NUM_NODES):
+                    Sij = area*(
+                        Sw_x[DOF*i + 2]*(N[0]*Sw_x[DOF*j + 2]
+                                         + N[2]*Sw_y[DOF*j + 2])
+                        + Sw_y[DOF*i + 2]*(N[2]*Sw_x[DOF*j + 2]
+                                           + N[1]*Sw_y[DOF*j + 2]))
+                    KCNLve[18*DOF*i + DOF*j] -= Sij
+                    KCNLve[18*(DOF*i + 1) + DOF*j + 1] -= Sij
+
     cpdef void update_KCNL(Tria3DSG self,
                            long [::1] KCNLr,
                            long [::1] KCNLc,
                            double [::1] KCNLv,
                            ShellProp prop,
                            int update_KCNLv_only=0,
+                           int inplane=1
                            ):
         r"""Update the sparse vectors of the nonlinear stiffness matrix
 
@@ -1975,7 +1996,7 @@ cdef class Tria3DSG:
         cdef double r[6][6]
 
         with nogil:
-            self._update_probe_KCNLve(prop)
+            self._update_probe_KCNLve(prop, inplane)
 
             # local to global transformation
             r[0][0] = self.r11; r[0][1] = self.r12; r[0][2] = self.r13
@@ -2022,6 +2043,7 @@ cdef class Tria3DSG:
                                       long [::1] KGc,
                                       double [::1] KGv,
                                       int update_KGv_only=0,
+                                      int inplane=1,
                                       ):
         r"""Update the sparse vectors of the geometric stiffness matrix
 
@@ -2115,6 +2137,7 @@ cdef class Tria3DSG:
         cdef int m, n, k, node_i, node_j
         cdef int c[3]
         cdef double rz[3]
+        cdef double nn[3][3]
         cdef double Sw_x[3]
         cdef double Sw_y[3]
         cdef double area, tmp
@@ -2131,6 +2154,14 @@ cdef class Tria3DSG:
             rz[0] = self.r13
             rz[1] = self.r23
             rz[2] = self.r33
+            # NOTE n n^T for the slopes of w alone, plus I - n n^T, thus the
+            #      identity, for those of the three displacements
+            for m in range(3):
+                for n in range(3):
+                    if inplane:
+                        nn[m][n] = 1. if m == n else 0.
+                    else:
+                        nn[m][n] = rz[m]*rz[n]
 
             c[0] = self.c1
             c[1] = self.c2
@@ -2156,7 +2187,7 @@ cdef class Tria3DSG:
                                                  + Sw_y[node_j]*Nxy)
                                    + Sw_y[node_i]*(Sw_x[node_j]*Nxy
                                                    + Sw_y[node_j]*Nyy))
-                            KGv[k] += rz[m]*rz[n]*tmp*area
+                            KGv[k] += nn[m][n]*tmp*area
 
     cpdef void update_KG(Tria3DSG self,
                          long [::1] KGr,
@@ -2164,6 +2195,7 @@ cdef class Tria3DSG:
                          double [::1] KGv,
                          ShellProp prop,
                          int update_KGv_only=0,
+                         int inplane=1,
                          ):
         r"""Update the geometric stiffness from the current displacements
 
@@ -2254,7 +2286,7 @@ cdef class Tria3DSG:
                    + Be[6]*kxx + Be[7]*kyy + Be[8]*kxy)
 
         self.update_KG_given_stress(Nxx, Nyy, Nxy, KGr, KGc, KGv,
-                                    update_KGv_only)
+                                    update_KGv_only, inplane)
 
     cpdef void update_M(Tria3DSG self,
                         long [::1] Mr,
